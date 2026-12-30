@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test pattern generator</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#07070b"><style>@font-face{font-family:Antonio;font-weight:100 700;src:url(fonts/antonio.woff2) format('woff2')}@font-face{font-family:Inter;font-weight:100 900;src:url(fonts/inter.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:dark;--bg:#07070b;--panel:#13121a;--line:#34303f;--ink:#f3f0fa;--dim:#b3adc2;--a:#b79cf0;--b:#f0a35e;--hot:#ec5bb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,button,summary,.pill{font-family:Antonio,"Arial Narrow",sans-serif;font-weight:600}
+body>header{display:grid;grid-template-columns:clamp(40px,8vw,120px) auto auto auto minmax(20px,1fr);gap:6px;padding:14px 16px 0;max-width:1700px;margin:auto}
+header i{background:var(--a);height:52px;border-radius:40px 0 0 0}body>header i:last-child{background:var(--b);height:22px;border-radius:0 11px 11px 0;margin-top:4px}
+h1{margin:0;padding:0 10px;font-size:30px;line-height:1.3;white-space:nowrap}#ver{display:block;padding:0 10px;font:13px/1.2 Inter,sans-serif;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;padding:12px 16px 40px;max-width:1700px;margin:auto;align-items:start}
+#kind button{flex:none;padding:4px 18px;white-space:nowrap;min-height:44px}
+.area{border-left:6px solid var(--k);padding:0 0 4px 10px;margin-bottom:14px;display:grid;gap:6px}.area.on{background:#221f2c;border-radius:0 8px 8px 0}.area .xy{grid-template-columns:1fr 1fr auto}.area .nums{grid-template-columns:repeat(4,1fr)}.area input[type=number]{padding:0 6px!important}
+#cv.photo{cursor:default}.dir{border-left:6px solid var(--b);border-radius:10px 0 0 10px;padding:2px 0 2px 12px;margin:0 0 14px}.dir.ok{border-color:#5fe07f}.dir h3{font:600 19px Antonio,sans-serif;margin:0 0 2px}.dir p{margin:0;font-size:15px}.warn{color:#ffcf9e;font-size:15px;margin:0 0 12px}
+#ctl ol{margin:0 0 12px;padding-left:20px;color:var(--dim);font-size:15px}
+#cv.edit{touch-action:none;cursor:move}
+#left{display:grid;gap:18px}
+#stage{background:var(--bg);display:grid;gap:10px}
+#view{overflow:auto;background:#1b1a22;border-radius:6px;display:grid;place-items:center;max-height:48vh}
+#cv{display:block;max-width:100%;max-height:48vh}
+#view.real{display:block}#view.real #cv{max-width:none;max-height:none}
+#cv:fullscreen{width:100vw!important;height:100vh!important;max-width:none;max-height:none;object-fit:contain;background:#000}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button,.pill{min-height:44px;padding:4px 18px;border:0;border-radius:22px;background:#2b2737;color:var(--ink);font-size:17px;cursor:pointer}
+button:hover{background:#3b354c}button.go{background:var(--a);color:#120b22}button.go:hover{background:#cdb8f8}
+button.b{background:var(--b);color:#221103}button.b:hover{background:#f7bd87}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#state{color:var(--dim);font-size:14px;margin:0;flex:1 1 180px}
+h2{font-size:22px;margin:0 0 6px}
+#saved{display:grid;gap:8px}
+#saved button{min-height:40px;padding:4px 12px;font-size:16px}
+#saved details{border-radius:20px 6px 6px 20px}
+#saved .p{background:var(--panel);border-left:14px solid var(--a);padding:0 10px 10px}
+#saved .s{border-left:8px solid var(--b);margin-top:8px;padding-left:12px;border-radius:12px 0 0 12px}
+#saved summary{gap:10px;min-height:44px}#saved .s summary{font-size:18px}
+#saved summary::after{margin-left:0}
+#saved summary span{flex:1;overflow-wrap:anywhere}#saved summary small{font:13px Inter,sans-serif;color:var(--dim)}
+.pat{border-top:1px solid var(--line);padding:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pat .open{flex:1 1 180px;text-align:left;background:none;line-height:1.25;overflow-wrap:anywhere}
+.pat small{display:block;font:13px Inter,sans-serif;color:var(--dim)}
+.vs{display:flex;flex-wrap:wrap;gap:4px}#saved .vs [aria-pressed=true]{background:var(--a);color:#120b22}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px;flex-basis:100%}.acts button{background:#3a3547}.acts .sure{background:var(--hot);color:#240313}
+.acts label{flex:1 1 140px;font-size:14px;color:var(--dim)}.acts[hidden]{display:none}
+body.drop::after{content:"Drop images or config files here";position:fixed;inset:12px;border:4px dashed var(--a);border-radius:22px;background:#07070be0;display:grid;place-items:center;font:600 30px Antonio,sans-serif;z-index:8}
+#empty{color:var(--dim);margin:0}
+#ctl{display:grid;gap:10px}
+#ctl details{background:var(--panel);border-radius:22px 6px 6px 22px;border-left:14px solid var(--a);padding:0 14px}
+#ctl details:nth-of-type(even){border-color:var(--b)}
+summary{font-size:20px;min-height:46px;display:flex;align-items:center;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--dim)}details[open] summary::after{content:"\2212"}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:center;min-height:44px;margin-bottom:8px}
+.f.w{grid-template-columns:minmax(0,1fr)}.f[hidden]{display:none}
+.f>span,.f>label{font-size:15px;color:var(--dim)}
+input:not([type=checkbox],[type=range],[type=color]),select{width:100%;height:44px;background:#07070b;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 10px;font:16px Inter,sans-serif}
+input[type=color]{width:100%;height:44px;background:none;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer}
+input[type=checkbox]{appearance:none;width:52px;height:28px;margin:8px 0;border-radius:14px;background:#3a3547;position:relative;cursor:pointer;justify-self:end}
+input[type=checkbox]::before{content:"";position:absolute;inset:4px auto 4px 4px;width:20px;border-radius:10px;background:#c8c2d6}
+input[type=checkbox]:checked{background:var(--a)}input[type=checkbox]:checked::before{left:28px;background:#120b22}
+.rg{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center}input[type=range]{accent-color:var(--a);width:100%;height:44px}
+.seg{display:flex;gap:3px}.seg button{flex:1;border-radius:0;padding:4px 6px;font-size:16px}.seg button:first-child{border-radius:22px 0 0 22px}.seg button:last-child{border-radius:0 22px 22px 0}
+.seg button[aria-pressed=true]{background:var(--a);color:#120b22}
+.sw{display:flex;gap:5px;flex-wrap:wrap}.sw button{width:44px;padding:0;border-radius:8px;border:1px solid #555}
+.xy{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}.xy button{padding:4px 12px}
+#calc,.calc{color:var(--dim);font-size:14px;margin:0 0 12px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}.nums label{font-size:14px;color:var(--dim)}
+#which{overflow-x:auto;scrollbar-width:thin}#which button{flex:1 0 auto;padding:4px 16px}#which[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#15121d;border-radius:22px;padding:10px 20px;max-width:calc(100vw - 32px);z-index:9}#toast:empty{display:none}
+#toast button{min-height:32px;padding:0 12px;margin-left:10px;background:#15121d;color:#fff}
+#guide{width:min(1100px,calc(100vw - 24px));height:min(860px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;border:0;border-left:16px solid var(--a);border-radius:28px 8px 8px 28px;background:var(--panel);color:var(--ink);overflow:hidden}
+#guide[open]{display:grid;grid-template:auto minmax(0,1fr)/220px minmax(0,1fr)}#guide::backdrop{background:#000b}
+#guide header small{color:var(--dim);font-size:14px;margin-right:auto}#guide header{grid-column:1/-1;display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);width:auto}
+#guide nav{overflow-y:auto;padding:12px;display:grid;gap:4px;align-content:start}#guide nav button{text-align:left;border-radius:8px;min-height:40px;padding:4px 12px;font-size:16px;line-height:1.2}
+#guide .text{overflow-y:auto;overscroll-behavior:contain;padding:4px 28px 40px;outline-offset:-3px}#guide .text>*{max-width:72ch}
+#guide h2{font-size:28px;color:var(--a);margin:28px 0 8px}#guide h3{font:600 20px Antonio,sans-serif;color:var(--b);margin:22px 0 6px}#guide p{margin:0 0 12px}#guide ul,#guide ol{margin:0 0 14px;padding-left:22px}#guide li{margin-bottom:6px}
+@media(max-width:1080px){body>header{grid-template-columns:clamp(40px,8vw,120px) auto minmax(20px,1fr) auto}#kind{grid-column:1/-1;grid-row:2}#help{grid-row:1;grid-column:4}}
+@media(max-width:700px){#guide[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}#guide nav{display:flex;overflow-x:auto}#guide nav button{flex:none}#guide .text{padding:4px 16px 40px}}
+/* Wide: the page itself never scrolls. The preview stays put, and the saved list and the controls scroll on their own. */
+@media(min-width:901px){
+html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}body>header,main{width:100%}
+main{flex:1;min-height:0;padding-bottom:12px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+#left{display:flex;flex-direction:column;min-height:0;gap:12px}#stage{flex:none}
+#lib,#ctl{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}#lib{flex:1}#ctl{align-content:start;padding-right:6px}
+}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#left{display:contents}#stage{padding-block:8px}#stage .row{flex-wrap:nowrap;overflow-x:auto;padding:4px}#stage button{flex:none}#stage{position:sticky;top:0;z-index:3;padding-block:8px}#view,#cv{max-height:36vh}#lib{order:3}}
+@media(max-width:480px){h1{font-size:24px}body>header{grid-template-columns:40px minmax(0,1fr) auto}body>header i:last-child{display:none}#help{grid-column:3}body>header i{height:42px}#kind button{flex:1 1 auto;padding:4px 5px;font-size:14px}#stage button{padding:4px 12px;font-size:15px}}
+</style></head><body>
+<header><i></i><div id="name"><h1>Test pattern generator</h1><small id="ver"></small></div><div class="seg" id="kind" role="group" aria-label="What to make"><button data-v="pattern">Test pattern</button><button data-v="template">Content template</button><button data-v="image">Place image</button><button data-v="check">Check photos</button></div><button class="b" id="help" aria-haspopup="dialog">Help</button><i></i></header>
+<main>
+<div id="left">
+  <section id="stage" aria-label="Preview">
+    <div class="seg" id="which" role="group" aria-label="Show" hidden></div>
+    <div id="view"><canvas id="cv" width="3840" height="2160" role="img" aria-label="Test pattern preview"></canvas></div>
+    <div class="row">
+      <button class="go" id="dl">Download PNG</button><button class="b" id="dli">Download inverted</button><button class="b" id="dlg" hidden>Download guides only</button>
+      <button class="go" id="zip" hidden>Download all (zip)</button><button id="cfgdl">Download config</button><button id="full">Full screen</button><button id="real" aria-pressed="false">Actual pixels</button>
+      <button id="undo">Undo</button><button id="redo">Redo</button>
+    </div>
+  </section>
+  <section id="lib">
+    <h2>Saved patterns</h2>
+    <div class="row" style="margin-bottom:10px"><button class="go" id="save">Save</button><button id="savev">Save as new version</button><button id="new">New</button><button id="up">Upload config</button><button id="all">Back up all</button><p id="state" role="status">Loading saved patterns</p></div>
+    <div id="saved"></div><p id="empty" hidden>Nothing saved yet. Set up a pattern and press Save, or drop a config file here.</p>
+  </section>
+</div>
+<div id="ctl"></div>
+</main>
+<div id="toast" role="status"></div>
+<input type="file" id="cfgfile" accept=".json,application/json" multiple hidden>
+<input type="file" id="logofile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+<input type="file" id="ckfile" accept="image/*" multiple hidden>
+<input type="file" id="imgfile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif" hidden>
+<script src="local.js"></script><script src="version.js"></script><script src="logo.js"></script><script src="logo-lcars.js"></script><script src="pattern.js"></script><script src="blend.js"></script><script src="content.js"></script><script src="check.js"></script><script src="app.js"></script><script src="help.js"></script>
+</body></html>
