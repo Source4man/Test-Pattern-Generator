@@ -123,6 +123,7 @@ A placed image is stored with its save if the file is 32 MB or smaller. For a la
 - **Start from**: measures the squares from the center or from the top left corner.
 - **Line width (px)**: how thick the lines are. 0 hides the grid lines.
 - **Heavy line every**: draws every so many lines in the heavy line color. 0 turns this off.
+- **Don't Press**: we asked nicely. If it's too late, press it again to put the grid back.
 
 ## The color tests
 - **Color bars**: the eight basic colors, to check that every color arrives and is in the right order.
@@ -146,6 +147,7 @@ A placed image is stored with its save if the file is 32 MB or smaller. For a la
 - **Name and size text**: shows the surface name, size, shape and number of squares.
 - **Project name**: adds the project to that text.
 - **Text size %**: the size of the panel or text.
+- **Text background %**: puts a plate in the background color behind the Classic text and its logo, for busy patterns such as Color squares. 0 turns it off.
 - **Panel background %**: how solid the panel's background is. At 0 the grid shows straight through.
 - **Panel frame %**: how solid the colored frame is.
 - **Panel position**: below, on, or above the center.
@@ -241,8 +243,14 @@ Photos are not saved. They stay in memory until you clear them or close the page
 The version is under the title at the top of the page, at the top of this guide, and in the config files you save.
 @local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version.
 @local To update a double-click copy, press Back up all first. Then put the new HTML file in the same folder under the same name, replacing the old one. If your library comes up empty, use Upload config with the backup.
+## Version 1.1.3, December 30, 2026
+- Text background %: a plate behind the Classic text, for busy patterns.
+- Classic text uses the same font as the House panel.
+- The logo under Classic text stays clear of the labels along the bottom edge.
+- Shorter install steps in this guide.
+- One switch you shouldn't press.
 ## Version 1.1.2, December 30, 2026
-- Steps in this guide for installing the app on a Mac or Windows computer, and for putting your own copy on GitHub.
+- Steps in this guide for installing the app on a Mac or Windows computer.
 ## Version 1.1.1, December 30, 2026
 - A test of the update button. Nothing else changed.
 ## Version 1.1, December 25, 2026
@@ -286,26 +294,6 @@ The version is under the title at the top of the page, at the top of this guide,
 @local ## Getting updates
 @local 1. Quit the app fully and open it again. It checks for a new version when it opens.
 @local 2. Press **Update and reload** when it appears. Your saves stay where they are.
-@local
-@local # Putting your own copy on GitHub
-@local You only need this to run a separate copy at your own web address. GitHub Pages is free for public repositories. Anyone can see the program's files there, but your saves stay on your computer.
-@local ## Set it up
-@local 1. Sign in at github.com, or make a free account and verify your email address.
-@local 2. Get the web folder, called test-pattern-generator. Unzip "Test pattern generator - web folder.zip", or open https://github.com/Source4man/Test-Pattern-Generator and choose **Code > Download ZIP**, then unzip that.
-@local 3. On GitHub, press **+** at the top right, then **New repository**. Give it a name, choose **Public**, turn on **Add README**, and press **Create repository**.
-@local 4. Choose **Add file > Upload files**. Drag the whole test-pattern-generator folder onto the page, wait for the files to finish, and press **Commit changes**.
-@local 5. Open **Settings**, then **Pages**. Under Build and deployment, set Source to **Deploy from a branch**, the branch to **main** and the folder to **/ (root)**, then press **Save**.
-@local 6. Open the **Actions** tab and wait for a green check. It usually takes a minute or two, but can take 10.
-@local 7. Open https://USERNAME.github.io/REPOSITORY/test-pattern-generator/ with your own names in it, and install it from there. Without the last part, you only see the README.
-@local
-@local ## Putting up a new version
-@local 1. Choose **Add file > Upload files** again and drag in the new test-pattern-generator folder. Files with the same names are replaced.
-@local 2. Press **Commit changes** and wait for the green check. Installed copies then offer Update and reload.
-@local
-@local ## If it doesn't work
-@local - **The build stays on Queued**: look at githubstatus.com for a problem with Actions. If there is one, wait for it to clear.
-@local - **It is still stuck after that**: make any small edit to the README and commit it. That starts a new build. You can ignore the old one.
-@local - **The page isn't found**: check the address, including capital letters and the last part, and check that the repository is public.
 @local
 @local # Credits
 @local Made for House Lumina. The fonts are Antonio and Inter, both under the SIL Open Font License.

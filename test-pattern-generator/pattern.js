@@ -3,11 +3,11 @@ window.PATTERN_DEFAULTS = {
   project: '', name: 'Projector 1', pattern: '', note: '', showProject: true, w: 3840, h: 2160,
   type: 'grid', style: 'house',
   cellMode: 'down', cell: 32, origin: 'center', lw: 3, major: 8, dirs: 'both', colors: 'full',
-  over: false, inv: false,
+  over: false, wobble: false, inv: false,
   cBg: '#000000', cLine: '#ff0025', cMajor: '#0000ff', cBorder: '#00ff00', cText: '#ffffff', cCircle: '#ffffff', cOver: '#ffffff',
   cA: '#b79cf0', cB: '#f0a35e',
   border: true, center: true, circles: true, labels: true, corners: true,
-  info: true, infoSize: 100, infoPos: 'below', infoAlpha: 60, frameAlpha: 100, bars: true, barsSize: 100, gray: false, graySize: 100,
+  info: true, infoSize: 100, infoPos: 'below', infoAlpha: 60, textAlpha: 0, frameAlpha: 100, bars: true, barsSize: 100, gray: false, graySize: 100,
   test: 'bars', level: 100, steps: 11, cField: '#ffffff', clean: true,
   logo: 'hl', logoSize: 100
 };
@@ -253,21 +253,35 @@ window.PATTERN_DEFAULTS = {
     const tall = logo && logo.width / logo.height < 1.6 ? 1.5 : 1; // square-ish logos need more height to read
     if (c.style === 'classic') {
       const y = f => h / 2 + (f - 0.5) * U, mw = w * 0.92, k = c.infoSize / 100;
+      const rows = [];
       if (c.info) {
-        x.fillStyle = text;
-        const rows = [[c.name, 0.1, 0.195], [`${w}px x ${h}px`, 0.05, 0.298], [ratio, 0.05, 0.374], [count.replace('×', 'x'), 0.05, 0.449]];
-        if (c.project && c.showProject) rows.push([c.project, 0.04, 0.115]);
-        if (c.note) rows.push([c.note, 0.035, 0.55]);
-        for (const [t, z, f] of rows) { const z2 = fit(t, sans, U * z * k, mw), tw = x.measureText(t).width; x.fillText(t, w / 2, y(f)); cover(w / 2 - tw / 2, y(f) - z2 * 0.55, tw, z2 * 1.1); }
+        rows.push([c.name, 0.1, 0.195, 700], [`${w}px x ${h}px`, 0.05, 0.298, 600], [ratio, 0.05, 0.374, 400], [count.replace('×', 'x'), 0.05, 0.449, 400]);
+        if (c.project && c.showProject) rows.push([c.project, 0.04, 0.115, 600]);
+        if (c.note) rows.push([c.note, 0.035, 0.55, 400]);
       }
-      // Bars and gray steps stack from 0.6 down, move up when they are large, and push the logo down.
+      const lineOf = ([t, z, f, wt]) => { const z2 = fit(t, px => cond(px, wt), U * z * k, mw); return { t, f, z: z2, w: x.measureText(t).width }; };
+      // Bars and gray steps stack from 0.6 down and move up when they are large. The logo sits midway between whatever is
+      // above it and the edge labels. Only a logo too tall for that space covers the labels, and after that the text.
       const bs = c.barsSize / 100, gs = c.graySize / 100, bh = c.bars ? (c.gray ? 0.09 : 0.14) * bs : 0, gh = c.gray ? (c.bars ? 0.05 : 0.09) * gs : 0;
-      const lh = logo && c.logo !== 'none' ? 0.146 * tall * c.logoSize / 100 : 0;
-      const top = Math.max(c.note ? 0.58 : 0.5, Math.min(0.6, 0.96 - bh - gh - lh));
+      const hasLogo = logo && c.logo !== 'none', lw2 = Math.min(mw, U * 0.9 * c.logoSize / 100);
+      const lh = hasLogo ? Math.min(0.146 * tall * c.logoSize / 100, lw2 * logo.height / logo.width / U) : 0;
+      const edged = c.labels && c.type === 'grid' && s >= 10, foot = Math.min(0.97, 0.49 + (h / 2 - (edged ? fs * 1.5 : 0)) / U);
+      const top = Math.max(c.note ? 0.58 : 0.5, Math.min(0.6, foot - 0.02 - bh - gh - lh));
       const row = (f, hh, k, cols) => { const bw = Math.min(U * 1.2 * k, mw); strip(w / 2 - bw / 2, y(f), bw, U * hh, cols); cover(w / 2 - bw / 2, y(f), bw, U * hh); };
+      const from = bh + gh ? top + bh + gh + 0.02 : c.info && c.note ? 0.59 : 0.5;
+      const at = Math.min(0.99 - lh / 2, Math.max((from + foot) / 2, from + lh / 2));
+      if (c.textAlpha && (rows.length || lh)) { // one plate behind the text and the logo; the bars lie across it
+        const all = rows.map(lineOf), m = U * 0.03, half = Math.max(lh ? Math.min(lw2, U * lh * logo.width / logo.height) : 0, ...all.map(l => l.w)) / 2 + m * 1.3;
+        const a = Math.max(0, Math.min(lh ? y(at) - U * lh / 2 : h, ...all.map(l => y(l.f) - l.z * 0.55)) - m);
+        const low = Math.max(lh ? y(at) + U * lh / 2 : 0, bh + gh ? y(top + bh + gh) : 0, ...all.map(l => y(l.f) + l.z * 0.55)), b = Math.min(h, low + Math.min(m, Math.max(U * 0.008, y(foot) - low)));
+        const l = Math.max(0, w / 2 - half), wide = Math.min(w, half * 2);
+        x.globalAlpha = c.textAlpha / 100; x.fillStyle = bg; x.beginPath(); x.roundRect(l, a, wide, b - a, U * 0.015); x.fill(); x.globalAlpha = 1; // projector and overlap tags may sit on the plate, just not on the text
+      }
+      x.fillStyle = text;
+      for (const r of rows) { const l = lineOf(r); x.fillText(l.t, w / 2, y(l.f)); cover(w / 2 - l.w / 2, y(l.f) - l.z * 0.55, l.w, l.z * 1.1); }
       if (c.bars) row(top, bh, bs, COLS);
       if (c.gray) row(top + bh, gh, gs, grays);
-      if (lh) drawLogo(w / 2, y(Math.min(0.99 - lh / 2, Math.max(0.843, top + bh + gh + 0.02 + lh / 2))), Math.min(mw, U * 0.9 * c.logoSize / 100), U * lh);
+      if (lh) drawLogo(w / 2, y(at), lw2, U * lh);
       return;
     }
 
@@ -320,5 +334,23 @@ window.PATTERN_DEFAULTS = {
     x.globalAlpha = 1;
     for (const [y, hh, f] of items) f(x0 + side + pad, y0 + y, hh);
     }
+  };
+
+  // Don't Press. Draws the whole canvas aside, then puts it back row by row and column by column, each one shifted and
+  // stretched a little differently. A blend is bent as a whole, so its projector files still line up.
+  const straight = window.drawPattern, sheet = [0, 1].map(() => document.createElement('canvas'));
+  window.drawPattern = (x, c, logo, version, part, scale = 1) => {
+    if (!c.wobble || c.type !== 'grid') return straight(x, c, logo, version, part, scale);
+    const k = Math.min(scale, 8192 / Math.max(c.w, c.h)), W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), [a, b] = sheet;
+    for (const s of sheet) { s.width = W; s.height = H; }
+    straight(a.getContext('2d'), c, logo, version, null, k);
+    const bend = (t, n) => Math.sin(t * 9 + n) * 0.5 + Math.sin(t * 21 + n * 2.3) * 0.3 + Math.sin(t * 47 + n * 4.1) * 0.12;
+    const U = Math.min(W, H), y = b.getContext('2d'), bg = c.inv ? invert(c.cBg) : c.cBg; y.fillStyle = bg; y.fillRect(0, 0, W, H);
+    for (let j = 0; j < H; j++) { const t = j / U, z = 1 + 0.16 * bend(t, 1.7), d = U * 0.06 * bend(t, 0.4); y.drawImage(a, 0, j, W, 1, W / 2 - W * z / 2 + d, j, W * z, 1); }
+    x.setTransform(scale, 0, 0, scale, part ? -part.x : 0, part ? -part.y : 0); x.globalAlpha = 1;
+    x.save(); x.beginPath(); x.rect(0, 0, c.w, c.h); x.clip(); x.fillStyle = bg; x.fillRect(0, 0, c.w, c.h);
+    x.scale(c.w / W, c.h / H);
+    for (let i = 0; i < W; i++) { const t = i / U, z = 1 + 0.2 * bend(t, 3.1), d = U * 0.07 * bend(t, 5.2); x.drawImage(b, i, 0, 1, H, i, H / 2 - H * z / 2 + d, 1, H * z); }
+    x.restore(); for (const s of sheet) s.width = s.height = 1;
   };
 }

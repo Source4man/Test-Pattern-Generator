@@ -1,6 +1,6 @@
 ﻿TEST PATTERN GENERATOR
 House Lumina
-Version 1.1.2, December 30, 2026
+Version 1.1.3, December 30, 2026
 
 Open "Test pattern generator.html" in a browser to start.
 The same guide is in the program, under Help.
@@ -21,8 +21,7 @@ CONTENTS
   12. What's new
   13. If something goes wrong
   14. Installing it as an app
-  15. Putting your own copy on GitHub
-  16. Credits
+  15. Credits
 
 
 ============================================================================
@@ -275,6 +274,8 @@ Pattern
 - Line width (px): how thick the lines are. 0 hides the grid lines.
 - Heavy line every: draws every so many lines in the heavy line color. 0
   turns this off.
+- Don't Press: we asked nicely. If it's too late, press it again to put the
+  grid back.
 
 The color tests
 ---------------
@@ -314,6 +315,9 @@ Labels and marks
   squares.
 - Project name: adds the project to that text.
 - Text size %: the size of the panel or text.
+- Text background %: puts a plate in the background color behind the Classic
+  text and its logo, for busy patterns such as Color squares. 0 turns it
+  off.
 - Panel background %: how solid the panel's background is. At 0 the grid
   shows straight through.
 - Panel frame %: how solid the colored frame is.
@@ -509,11 +513,20 @@ To update a double-click copy, press Back up all first. Then put the new
 HTML file in the same folder under the same name, replacing the old one. If
 your library comes up empty, use Upload config with the backup.
 
+Version 1.1.3, December 30, 2026
+--------------------------------
+
+- Text background %: a plate behind the Classic text, for busy patterns.
+- Classic text uses the same font as the House panel.
+- The logo under Classic text stays clear of the labels along the bottom
+  edge.
+- Shorter install steps in this guide.
+- One switch you shouldn't press.
+
 Version 1.1.2, December 30, 2026
 --------------------------------
 
-- Steps in this guide for installing the app on a Mac or Windows computer,
-  and for putting your own copy on GitHub.
+- Steps in this guide for installing the app on a Mac or Windows computer.
 
 Version 1.1.1, December 30, 2026
 --------------------------------
@@ -614,58 +627,7 @@ Getting updates
 
 
 ============================================================================
-15. PUTTING YOUR OWN COPY ON GITHUB
-============================================================================
-
-You only need this to run a separate copy at your own web address. GitHub
-Pages is free for public repositories. Anyone can see the program's files
-there, but your saves stay on your computer.
-
-Set it up
----------
-
-1. Sign in at github.com, or make a free account and verify your email
-   address.
-2. Get the web folder, called test-pattern-generator. Unzip "Test pattern
-   generator - web folder.zip", or open
-   https://github.com/Source4man/Test-Pattern-Generator and choose Code >
-   Download ZIP, then unzip that.
-3. On GitHub, press + at the top right, then New repository. Give it a name,
-   choose Public, turn on Add README, and press Create repository.
-4. Choose Add file > Upload files. Drag the whole test-pattern-generator
-   folder onto the page, wait for the files to finish, and press Commit
-   changes.
-5. Open Settings, then Pages. Under Build and deployment, set Source to
-   Deploy from a branch, the branch to main and the folder to / (root), then
-   press Save.
-6. Open the Actions tab and wait for a green check. It usually takes a
-   minute or two, but can take 10.
-7. Open https://USERNAME.github.io/REPOSITORY/test-pattern-generator/ with
-   your own names in it, and install it from there. Without the last part,
-   you only see the README.
-
-Putting up a new version
-------------------------
-
-1. Choose Add file > Upload files again and drag in the new
-   test-pattern-generator folder. Files with the same names are replaced.
-2. Press Commit changes and wait for the green check. Installed copies then
-   offer Update and reload.
-
-If it doesn't work
-------------------
-
-- The build stays on Queued: look at githubstatus.com for a problem with
-  Actions. If there is one, wait for it to clear.
-- It is still stuck after that: make any small edit to the README and commit
-  it. That starts a new build. You can ignore the old one.
-- The page isn't found: check the address, including capital letters and the
-  last part, and check that the repository is public.
-
-
-
-============================================================================
-16. CREDITS
+15. CREDITS
 ============================================================================
 
 Made for House Lumina. The fonts are Antonio and Inter, both under the SIL

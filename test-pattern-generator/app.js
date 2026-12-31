@@ -58,7 +58,8 @@
       { k: 'over', l: 'Crosshatch on top', t: 'check', show: c => notCross(c) && marks(c) },
       { k: 'origin', l: 'Start from', t: 'sel', o: [['center', 'Center'], ['corner', 'Top left corner']], show: spaced },
       { k: 'lw', l: 'Line width (px)', t: 'range', min: 0, max: 20, cap: 100, show: marks },
-      { k: 'major', l: 'Heavy line every', t: 'range', min: 0, max: 20, cap: 100, show: spaced }], pat],
+      { k: 'major', l: 'Heavy line every', t: 'range', min: 0, max: 20, cap: 100, show: spaced },
+      { k: 'wobble', l: 'Don\'t Press', t: 'check', show: c => c.type === 'grid' }], pat],
     ['Color', [
       { k: 'inv', l: 'Inverted', t: 'check' }, { k: 'cLine', l: 'Lines', t: 'color', sw: 1 },
       { k: 'cMajor', l: 'Heavy lines', t: 'color' }, { k: 'cBg', l: 'Background', t: 'color' }, { k: 'cText', l: 'Text', t: 'color' },
@@ -67,6 +68,7 @@
     ['Labels and marks', [
       { k: 'style', l: 'Style', t: 'seg', wide: 1, o: [['house', 'House panel'], ['classic', 'Classic text']] },
       { k: 'info', l: 'Name and size text', t: 'check' }, { k: 'showProject', l: 'Project name', t: 'check', show: c => c.info }, { k: 'infoSize', l: 'Text size %', t: 'range', min: 20, max: 150, cap: 200 },
+      { k: 'textAlpha', l: 'Text background %', t: 'range', min: 0, max: 100, cap: 100, show: c => c.style === 'classic' },
       { k: 'infoAlpha', l: 'Panel background %', t: 'range', min: 0, max: 100, cap: 100, show: house },
       { k: 'frameAlpha', l: 'Panel frame %', t: 'range', min: 0, max: 100, cap: 100, show: house },
       { k: 'infoPos', l: 'Panel position', t: 'sel', o: [['below', 'Below center'], ['center', 'Center'], ['above', 'Above center']], show: house },
