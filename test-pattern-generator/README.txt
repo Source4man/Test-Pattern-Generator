@@ -1,6 +1,6 @@
 ﻿TEST PATTERN GENERATOR
 House Lumina
-Version 1.1, December 25, 2026
+Version 1.1.1, December 30, 2026
 
 Open "Test pattern generator.html" in a browser to start.
 The same guide is in the program, under Help.
@@ -507,6 +507,11 @@ has a newer version.
 To update a double-click copy, press Back up all first. Then put the new
 HTML file in the same folder under the same name, replacing the old one. If
 your library comes up empty, use Upload config with the backup.
+
+Version 1.1.1, December 30, 2026
+--------------------------------
+
+- A test of the update button. Nothing else changed.
 
 Version 1.1, December 25, 2026
 ------------------------------

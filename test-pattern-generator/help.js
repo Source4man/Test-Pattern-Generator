@@ -241,6 +241,8 @@ Photos are not saved. They stay in memory until you clear them or close the page
 The version is under the title at the top of the page, at the top of this guide, and in the config files you save.
 @local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version.
 @local To update a double-click copy, press Back up all first. Then put the new HTML file in the same folder under the same name, replacing the old one. If your library comes up empty, use Upload config with the backup.
+## Version 1.1.1, December 30, 2026
+- A test of the update button. Nothing else changed.
 ## Version 1.1, December 25, 2026
 - This guide, under Help and as README.txt.
 - The version number under the title.
