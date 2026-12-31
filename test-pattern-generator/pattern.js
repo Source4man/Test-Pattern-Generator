@@ -250,13 +250,14 @@ window.PATTERN_DEFAULTS = {
       x.drawImage(logo, cx - a / 2, cy - b / 2, a, b); cover(cx - a / 2, cy - b / 2, a, b);
     };
 
+    if (c.style === 'off') return;
     const tall = logo && logo.width / logo.height < 1.6 ? 1.5 : 1; // square-ish logos need more height to read
     if (c.style === 'classic') {
       const y = f => h / 2 + (f - 0.5) * U, mw = w * 0.92, k = c.infoSize / 100;
       const rows = [];
       if (c.info) {
         rows.push([c.name, 0.1, 0.195, 700], [`${w}px x ${h}px`, 0.05, 0.298, 600], [ratio, 0.05, 0.374, 400], [count.replace('×', 'x'), 0.05, 0.449, 400]);
-        if (c.project && c.showProject) rows.push([c.project, 0.04, 0.115, 600]);
+        rows.push([(c.project && c.showProject ? c.project + ' · ' : '') + `${patternName(c)} v${version || 1}`, 0.04, 0.115, 600]);
         if (c.note) rows.push([c.note, 0.035, 0.55, 400]);
       }
       const lineOf = ([t, z, f, wt]) => { const z2 = fit(t, px => cond(px, wt), U * z * k, mw); return { t, f, z: z2, w: x.measureText(t).width }; };

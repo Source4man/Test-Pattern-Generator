@@ -3,7 +3,7 @@
 // only appears in the installable version or on claude.ai.
 window.HELP = `
 # What this is
-The Test pattern generator makes full-size pictures for setting up projectors, and for the people who make content for them. It covers four jobs, one for each button at the top of the page:
+The Test Pattern Generator makes full-size pictures for setting up projectors, and for the people who make content for them. It covers four jobs, one for each button at the top of the page:
 
 - **Test pattern**: grids, color squares, crosshatch and color tests, for one projector or a blend of several.
 - **Content template**: a guide for artists, showing the safe area, the best-view band, and railings, columns and other places to avoid.
@@ -48,6 +48,7 @@ Everything comes out as ordinary PNG files, so it works with Watchout, QLab, or 
 - **Download config**: saves the settings on screen as a small file you can upload again later, whether or not you have pressed Save.
 - **Full screen**: shows the picture full screen. Press Esc to leave. For a true pixel-for-pixel picture, the display has to run at the same resolution as the file.
 - **Actual pixels**: shows the preview at its real size so you can scroll around and check fine detail. Press it again to go back.
+- **Hide preview**: puts the picture away, so your saves get the whole side of the window. Everything else still works. Press Show preview to bring it back.
 - **Undo** and **Redo**: step back and forward through your changes.
 - **Help**: opens this guide. It is at the top of the page.
 @local - **Install app**: appears only when the program is opened from a web address, in a browser that can install it.
@@ -98,7 +99,7 @@ A placed image is stored with its save if the file is 32 MB or smaller. For a la
 - **Crop off the outside edges, in pixels**: trims the canvas where the projectors spill past the surface. The projector files stay full size, with black in the trimmed part.
 - **Projector label**: the word before each number, such as VPJ.
 - **Own line color per projector**: draws each projector's lines in its own color. Where two overlap and line up, red and green lines add up to yellow. Separate red and green lines mean they are out of line.
-- **Projector 1, 3, 5** and **Projector 2, 4, 6**: those two colors.
+- **Odd projectors** and **Even projectors**: those two colors. When projectors are stacked in rows, the colors alternate like a checkerboard so neighbors never match, and these list the projector numbers instead if that isn't odd and even.
 - **Mark the overlaps**: shows the edges, the middle and the width of each overlap.
 - **Projector names**: shows VPJ 1, VPJ 2 and so on in the picture.
 - **Projector files show**: Part of the canvas gives each projector its piece of the whole picture, for checking the blend. A pattern of its own gives each one a complete pattern, for focus and geometry before you blend.
@@ -143,9 +144,9 @@ A placed image is stored with its save if the file is 32 MB or smaller. For a la
 - **Panel color 1** and **Panel color 2**: the two colors of the House panel and the corner names.
 
 ## Labels and marks
-- **Style**: House panel is the framed block. Classic text is large plain text in the middle.
+- **Style**: House panel is the framed block. Classic text is large plain text in the middle. Off shows neither, and no logo or bars, which leaves the pattern with its corner names, circles and other marks.
 - **Name and size text**: shows the surface name, size, shape and number of squares.
-- **Project name**: adds the project to that text.
+- **Project name**: adds the project to that text. The pattern name and version are always part of it.
 - **Text size %**: the size of the panel or text.
 - **Text background %**: puts a plate in the background color behind the Classic text and its logo, for busy patterns such as Color squares. 0 turns it off.
 - **Panel background %**: how solid the panel's background is. At 0 the grid shows straight through.
@@ -241,8 +242,16 @@ Photos are not saved. They stay in memory until you clear them or close the page
 
 # What's new
 The version is under the title at the top of the page, at the top of this guide, and in the config files you save.
-@local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version.
+@local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version, and has a Check for update button in this menu.
 @local To update a double-click copy, press Back up all first. Then put the new HTML file in the same folder under the same name, replacing the old one. If your library comes up empty, use Upload config with the backup.
+## Version 1.1.4, December 31, 2026
+@local - Check for update: a button at the bottom of this menu.
+@local - Updating no longer loses changes you haven't saved.
+- Classic text shows the pattern name and version.
+- Style has a third choice, Off, for a pattern with no label or logo.
+- Hide preview: gives your saves the whole side of the window.
+- The projector color labels now say which projectors get which color.
+- The title is spelled Test Pattern Generator.
 ## Version 1.1.3, December 30, 2026
 - Text background %: a plate behind the Classic text, for busy patterns.
 - Classic text uses the same font as the House panel.
@@ -292,8 +301,8 @@ The version is under the title at the top of the page, at the top of this guide,
 @local 2. In the newly installed app, press **Upload config** and choose that file.
 @local
 @local ## Getting updates
-@local 1. Quit the app fully and open it again. It checks for a new version when it opens.
-@local 2. Press **Update and reload** when it appears. Your saves stay where they are.
+@local 1. Open Help and press **Check for update** at the bottom of the menu. The app also checks each time it opens.
+@local 2. Press **Update and reload** when it appears. Your saves and what you are working on stay where they are.
 @local
 @local # Credits
 @local Made for House Lumina. The fonts are Antonio and Inter, both under the SIL Open Font License.
@@ -309,6 +318,17 @@ The version is under the title at the top of the page, at the top of this guide,
     if (!m) { list = null; if (l) text.append(words(document.createElement('p'), l)); continue; }
     if (kind[0] === 'h') { list = null; const h = words(document.createElement(kind), m[2]); text.append(h); if (kind === 'h2') { const b = document.createElement('button'); b.textContent = m[2]; b.onclick = () => h.scrollIntoView(); nav.append(b); } continue; }
     if (list?.tagName !== kind) text.append(list = document.createElement(kind)); list.append(words(document.createElement('li'), m[2]));
+  }
+  if (window.checkUpdate) {
+    const b = document.createElement('button'), ask = 'Check for update'; b.id = 'checkup'; b.textContent = ask; b.setAttribute('aria-live', 'polite'); nav.append(b);
+    let go = null, busy = false, back = 0;
+    b.onclick = async () => {
+      if (go) { b.textContent = 'Updating...'; return go(); }
+      if (busy) return; busy = true; clearTimeout(back); b.textContent = 'Checking...';
+      try { if (!navigator.onLine) throw 0; go = await window.checkUpdate(); b.textContent = go ? 'Update and reload' : 'You have the newest'; }
+      catch { b.textContent = navigator.onLine ? "Couldn't check. Try again" : 'No internet'; }
+      b.classList.toggle('go', !!go); busy = false; if (!go) back = setTimeout(() => b.textContent = ask, 5000);
+    };
   }
   const shut = document.createElement('button'); shut.textContent = 'Close'; shut.className = 'go'; shut.onclick = () => box.close();
   const top = document.createElement('header'), title = document.createElement('h1'); title.textContent = 'Guide'; top.append(title, Object.assign(document.createElement('small'), { textContent: document.getElementById('ver').textContent }), shut); box.append(top, nav, text); document.body.append(box);

@@ -7,7 +7,7 @@
   const BUILT_IN = [['hl', 'House Lumina horizontal'], ['hl-mark', 'House Lumina mark only'], ['lcars', 'LCARS horizontal'], ['lcars-mark', 'LCARS mark only'], ['none', 'No logo']];
 
   // ---------- controls ----------
-  const notCross = c => c.type !== 'cross', house = c => c.style === 'house', test = c => c.type === 'color';
+  const notCross = c => c.type !== 'cross', house = c => c.style === 'house', label = c => c.style !== 'off', test = c => c.type === 'color';
   const marks = c => !test(c) || !c.clean, spaced = c => !test(c) || (!c.clean && c.over), tests = (...a) => c => test(c) && a.includes(c.test);
   const pat = c => c.kind === 'pattern', tpl = c => c.kind === 'template', im = c => c.kind === 'image', ck = c => c.kind === 'check', blendPat = c => isMulti(c) && pat(c);
   const SIZES = [['1920x1080', '1080p HD'], ['1920x1200', 'WUXGA'], ['2560x1600', 'WQXGA'], ['3840x2160', '4K UHD'], ['4096x2160', '4K DCI'], ['3840x2400', '4K 16:10'], ['1280x800', 'WXGA'], ['1024x768', 'XGA']];
@@ -23,7 +23,7 @@
       { k: 'target', l: 'Finished canvas in pixels', t: 'nums', wide: 1, show: c => isMulti(c) && c.sizeBy === 'canvas' },
       { k: 'crop', l: 'Crop off the outside edges, in pixels', t: 'nums', wide: 1, show: isMulti },
       { k: 'vpj', l: 'Projector label', t: 'text', show: isMulti },
-      { k: 'tint', l: 'Own line color per projector', t: 'check', show: blendPat }, { k: 'cP1', l: 'Projector 1, 3, 5', t: 'color', show: blendPat }, { k: 'cP2', l: 'Projector 2, 4, 6', t: 'color', show: blendPat },
+      { k: 'tint', l: 'Own line color per projector', t: 'check', show: blendPat }, { k: 'cP1', l: 'Odd projectors', t: 'color', show: blendPat }, { k: 'cP2', l: 'Even projectors', t: 'color', show: blendPat },
       { k: 'zones', l: 'Mark the overlaps', t: 'check', show: blendPat }, { k: 'tags', l: 'Projector names', t: 'check', show: blendPat },
       { k: 'own', l: 'Projector files show', t: 'sel', o: [['slice', 'Part of the canvas'], ['own', 'A pattern of its own']], show: blendPat },
       { k: 'ramp', l: 'Fade the overlaps', t: 'check', show: c => isMulti(c) && !ck(c) && (c.own === 'slice' || !pat(c)) },
@@ -66,18 +66,18 @@
       { k: 'cCircle', l: 'Circles', t: 'color' }, { k: 'cBorder', l: 'Border', t: 'color' }, { k: 'cOver', l: 'Crosshatch on top', t: 'color', show: c => c.over && notCross(c) },
       { k: 'cA', l: 'Panel color 1', t: 'color', show: c => house(c) || c.corners }, { k: 'cB', l: 'Panel color 2', t: 'color', show: c => house(c) || c.corners }], pat],
     ['Labels and marks', [
-      { k: 'style', l: 'Style', t: 'seg', wide: 1, o: [['house', 'House panel'], ['classic', 'Classic text']] },
-      { k: 'info', l: 'Name and size text', t: 'check' }, { k: 'showProject', l: 'Project name', t: 'check', show: c => c.info }, { k: 'infoSize', l: 'Text size %', t: 'range', min: 20, max: 150, cap: 200 },
+      { k: 'style', l: 'Style', t: 'seg', wide: 1, o: [['house', 'House panel'], ['classic', 'Classic text'], ['off', 'Off']] },
+      { k: 'info', l: 'Name and size text', t: 'check', show: label }, { k: 'showProject', l: 'Project name', t: 'check', show: c => c.info && label(c) }, { k: 'infoSize', l: 'Text size %', t: 'range', min: 20, max: 150, cap: 200, show: label },
       { k: 'textAlpha', l: 'Text background %', t: 'range', min: 0, max: 100, cap: 100, show: c => c.style === 'classic' },
       { k: 'infoAlpha', l: 'Panel background %', t: 'range', min: 0, max: 100, cap: 100, show: house },
       { k: 'frameAlpha', l: 'Panel frame %', t: 'range', min: 0, max: 100, cap: 100, show: house },
       { k: 'infoPos', l: 'Panel position', t: 'sel', o: [['below', 'Below center'], ['center', 'Center'], ['above', 'Above center']], show: house },
       { k: 'labels', l: 'Square and step labels', t: 'check', show: notCross }, { k: 'corners', l: 'Corner names', t: 'check' }, { k: 'center', l: 'Center lines', t: 'check' },
       { k: 'circles', l: 'Circles', t: 'check' }, { k: 'border', l: 'Border', t: 'check' }, 
-      { k: 'bars', l: 'Color bars', t: 'check' }, { k: 'barsSize', l: 'Color bar size %', t: 'range', min: 20, max: 200, cap: 200, show: c => c.bars },
-      { k: 'gray', l: 'Gray steps', t: 'check' }, { k: 'graySize', l: 'Gray step size %', t: 'range', min: 20, max: 200, cap: 200, show: c => c.gray }], pat],
+      { k: 'bars', l: 'Color bars', t: 'check', show: label }, { k: 'barsSize', l: 'Color bar size %', t: 'range', min: 20, max: 200, cap: 200, show: c => c.bars && label(c) },
+      { k: 'gray', l: 'Gray steps', t: 'check', show: label }, { k: 'graySize', l: 'Gray step size %', t: 'range', min: 20, max: 200, cap: 200, show: c => c.gray && label(c) }], pat],
     ['Logo', [
-      { k: 'logo', l: 'Logo', t: 'logo' }, { k: 'logoSize', l: 'Logo size %', t: 'range', min: 20, max: 250, cap: 400 }, { btn: 1 }], c => pat(c) || tpl(c)]
+      { k: 'logo', l: 'Logo', t: 'logo' }, { k: 'logoSize', l: 'Logo size %', t: 'range', min: 20, max: 250, cap: 400 }, { btn: 1 }], c => (pat(c) && label(c)) || tpl(c)]
   ];
   const FIELDS = SECTIONS.flatMap(s => s[1]);
   const opt = o => o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
@@ -196,6 +196,9 @@
   };
   const blendInfo = c => {
     if (!isMulti(c)) return $('bcalc').textContent = 'One projector. Add more to set up a blend.';
+    // Colors alternate like a checkerboard, so neighbors always differ. That is odd and even, except in some stacked setups.
+    const all = blendLayout(c).projs, odd = all.every(p => (p.col + p.row) % 2 !== p.n % 2);
+    ['Odd', 'Even'].forEach((t, i) => { const ns = all.filter(p => (p.col + p.row) % 2 === i).map(p => p.n); $('row-cP' + (i + 1)).firstChild.textContent = odd ? `${t} projectors` : `Projectors ${ns.slice(0, 8).join(', ')}${ns.length > 8 ? '...' : ''}`; });
     const L = blendLayout(c), pc = (o, s) => `${Math.round(o / s * 1000) / 10}%`, uniq = a => [...new Set(a)];
     const say = [];
     if (L.ovx.length) say.push(`side overlap ${uniq(L.ovx).map(o => `${o} px (${pc(o, c.pw)})`).join(', ')}`);
@@ -243,7 +246,9 @@
   // The full-size pattern is drawn off screen, then shrunk smoothly so thin lines stay even in the preview.
   // Full screen and Actual pixels show the real pixels.
   const big = document.createElement('canvas');
+  let bare = false; try { bare = localStorage.getItem('hide-preview') === '1'; } catch { }
   const show = () => {
+    if (bare) return;
     const c = { w: big.width, h: big.height }, cv = $('cv'), real = $('view').classList.contains('real'), exact = real || document.fullscreenElement === cv;
     const vw = $('view').clientWidth, vh = innerHeight * (innerWidth > 900 ? 0.48 : 0.36), k = Math.min(vw / c.w, vh / c.h);
     const cw = real ? c.w / devicePixelRatio : c.w * k, ch = real ? c.h / devicePixelRatio : c.h * k;
@@ -258,7 +263,7 @@
   };
   addEventListener('resize', show); document.addEventListener('fullscreenchange', show);
   let raf = 0;
-  const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(big, S.cfg, which, true); if (im(S.cfg) && S.cfg.guides) guidesOn(big); show(); }); };
+  const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (bare) return; render(big, S.cfg, which, true); if (im(S.cfg) && S.cfg.guides) guidesOn(big); show(); }); };
 
   // ---------- content templates and placed images ----------
   // The part of the canvas on screen, in canvas pixels.
@@ -511,6 +516,8 @@
     if (k === 's') { e.preventDefault(); $('save').click(); }
     if (k === 'z' && !/^(text|number)$/.test(e.target.type)) { e.preventDefault(); $(e.shiftKey ? 'redo' : 'undo').click(); }
   });
+  const dress = () => { $('stage').classList.toggle('bare', bare); $('hidep').textContent = bare ? 'Show preview' : 'Hide preview'; $('full').hidden = $('real').hidden = bare; };
+  $('hidep').onclick = () => { bare = !bare; try { localStorage.setItem('hide-preview', bare ? '1' : '0'); } catch { } dress(); paint(); }; dress();
   $('real').onclick = () => { $('real').setAttribute('aria-pressed', $('view').classList.toggle('real')); show(); };
   $('full').onclick = () => { const r = $('cv').requestFullscreen?.(); r ? r.catch(() => toast('Full screen is blocked here. Download the PNG instead.')) : toast('This browser has no full screen here. Download the PNG instead.'); };
 
@@ -807,6 +814,7 @@
     store.watch('logos', a => { logos = a; logoList(); });
     status();
   };
+  window.keepWork = () => ({ S, undo: undo.slice(-20) });
   hot = window.claude?.hot || null;
   hot?.ready ? hot.ready(start) : start(hot?.data);
   connect();

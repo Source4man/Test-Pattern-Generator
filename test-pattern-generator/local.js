@@ -50,16 +50,28 @@
       const a = document.createElement('a'), url = URL.createObjectURL(data); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
   };
-  window.claude = { use: async n => n === 'downloads' ? downloads : n === 'db' ? open.then(() => db, () => null) : n === 'assets' ? open.then(() => assets, () => null) : null };
+  // An update reloads the page. What you were working on, saved or not, is put aside first and picked up again after.
+  let kept = null; try { kept = JSON.parse(sessionStorage.getItem('kept')); sessionStorage.removeItem('kept'); } catch { }
+  const putAside = () => { try { sessionStorage.setItem('kept', JSON.stringify(window.keepWork?.() || null)); } catch { } };
+  window.claude = { hot: { data: kept }, use: async n => n === 'downloads' ? downloads : n === 'db' ? open.then(() => db, () => null) : n === 'assets' ? open.then(() => assets, () => null) : null };
 
   // ---------- installing and updating, when opened from a web address ----------
   const button = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.className = 'b'; b.onclick = fn; document.querySelector('#stage > .row').append(b); return b; };
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); const b = button('Install app', async () => { e.prompt(); await e.userChoice; b.remove(); }); });
   if ('serviceWorker' in navigator && /^http/.test(location.protocol)) {
-    const had = !!navigator.serviceWorker.controller, ready = w => { if (w && had && !document.getElementById('newversion')) button('Update and reload', () => w.postMessage('go')).id = 'newversion'; };
+    const had = !!navigator.serviceWorker.controller, ready = w => { if (w && had && !document.getElementById('newversion')) button('Update and reload', () => { putAside(); w.postMessage('go'); }).id = 'newversion'; };
     navigator.serviceWorker.register('sw.js').then(r => {
       ready(r.waiting); r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') ready(w); }); });
     }).catch(() => { });
+    // For the Check for update button in the guide. Answers null when this is the newest version, or a function that installs the new one.
+    window.checkUpdate = async () => {
+      const r = await navigator.serviceWorker.getRegistration(); if (!r) throw Error('not installed');
+      await r.update(); const w = r.installing || r.waiting; if (!w) return null;
+      while (w.state === 'installing') await new Promise(ok => w.addEventListener('statechange', ok, { once: true }));
+      if (w.state === 'redundant') throw Error('download failed');
+      if (w.state !== 'installed') return null; // the first visit: this page already is the newest
+      return () => { navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); putAside(); w.postMessage('go'); };
+    };
     let once = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once) { once = true; location.reload(); } });
   }
 }

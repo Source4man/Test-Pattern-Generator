@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Test pattern generator",
-  "short_name": "Test patterns",
+  "name": "Test Pattern Generator",
+  "short_name": "Test Patterns",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

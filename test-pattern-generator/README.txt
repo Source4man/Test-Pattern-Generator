@@ -1,6 +1,6 @@
 ﻿TEST PATTERN GENERATOR
 House Lumina
-Version 1.1.3, December 30, 2026
+Version 1.1.4, December 31, 2026
 
 Open "Test pattern generator.html" in a browser to start.
 The same guide is in the program, under Help.
@@ -28,7 +28,7 @@ CONTENTS
 1. WHAT THIS IS
 ============================================================================
 
-The Test pattern generator makes full-size pictures for setting up
+The Test Pattern Generator makes full-size pictures for setting up
 projectors, and for the people who make content for them. It covers four
 jobs, one for each button at the top of the page:
 
@@ -121,6 +121,9 @@ Buttons under the preview
   the file.
 - Actual pixels: shows the preview at its real size so you can scroll around
   and check fine detail. Press it again to go back.
+- Hide preview: puts the picture away, so your saves get the whole side of
+  the window. Everything else still works. Press Show preview to bring it
+  back.
 - Undo and Redo: step back and forward through your changes.
 - Help: opens this guide. It is at the top of the page.
 - Install app: appears only when the program is opened from a web address,
@@ -225,7 +228,10 @@ time.
 - Own line color per projector: draws each projector's lines in its own
   color. Where two overlap and line up, red and green lines add up to
   yellow. Separate red and green lines mean they are out of line.
-- Projector 1, 3, 5 and Projector 2, 4, 6: those two colors.
+- Odd projectors and Even projectors: those two colors. When projectors are
+  stacked in rows, the colors alternate like a checkerboard so neighbors
+  never match, and these list the projector numbers instead if that isn't
+  odd and even.
 - Mark the overlaps: shows the edges, the middle and the width of each
   overlap.
 - Projector names: shows VPJ 1, VPJ 2 and so on in the picture.
@@ -310,10 +316,12 @@ Labels and marks
 ----------------
 
 - Style: House panel is the framed block. Classic text is large plain text
-  in the middle.
+  in the middle. Off shows neither, and no logo or bars, which leaves the
+  pattern with its corner names, circles and other marks.
 - Name and size text: shows the surface name, size, shape and number of
   squares.
-- Project name: adds the project to that text.
+- Project name: adds the project to that text. The pattern name and version
+  are always part of it.
 - Text size %: the size of the panel or text.
 - Text background %: puts a plate in the background color behind the Classic
   text and its logo, for busy patterns such as Color squares. 0 turns it
@@ -507,11 +515,22 @@ guide, and in the config files you save.
 To see if a copy is current, compare its number with the newest one you were
 given or with the Claude page. A copy opened by double-clicking never checks
 for updates. An installed one shows Update and reload when its web address
-has a newer version.
+has a newer version, and has a Check for update button in this menu.
 
 To update a double-click copy, press Back up all first. Then put the new
 HTML file in the same folder under the same name, replacing the old one. If
 your library comes up empty, use Upload config with the backup.
+
+Version 1.1.4, December 31, 2026
+--------------------------------
+
+- Check for update: a button at the bottom of this menu.
+- Updating no longer loses changes you haven't saved.
+- Classic text shows the pattern name and version.
+- Style has a third choice, Off, for a pattern with no label or logo.
+- Hide preview: gives your saves the whole side of the window.
+- The projector color labels now say which projectors get which color.
+- The title is spelled Test Pattern Generator.
 
 Version 1.1.3, December 30, 2026
 --------------------------------
@@ -620,9 +639,10 @@ double-click file.
 Getting updates
 ---------------
 
-1. Quit the app fully and open it again. It checks for a new version when it
-   opens.
-2. Press Update and reload when it appears. Your saves stay where they are.
+1. Open Help and press Check for update at the bottom of the menu. The app
+   also checks each time it opens.
+2. Press Update and reload when it appears. Your saves and what you are
+   working on stay where they are.
 
 
 
