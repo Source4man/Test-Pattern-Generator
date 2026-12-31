@@ -30,10 +30,11 @@
       { k: 'gamma', l: 'Fade gamma', t: 'range', min: 1, max: 3, cap: 4, show: c => isMulti(c) && !ck(c) && (c.zipMask || (c.ramp && (c.own === 'slice' || !pat(c)))) },
       { k: 'zipInv', l: 'Inverted copies in the zip', t: 'check', show: blendPat }, { k: 'zipMask', l: 'Blend masks in the zip', t: 'check', show: c => isMulti(c) && !ck(c) }]],
     ['Template', [
-      { k: 'safeOn', l: 'Safe area', t: 'check' }, { k: 'safeM', l: 'Safe area, pixels in from each edge', t: 'nums', wide: 1, show: c => c.safeOn },
+      { k: 'safeOn', l: 'Safe area', t: 'check' }, { k: 'safeK', l: 'Safe margins %', t: 'range', min: 0, max: 300, cap: 600, show: c => c.safeOn },
+      { k: 'safeM', l: 'Safe area, pixels in from each edge', t: 'nums', wide: 1, show: c => c.safeOn },
       { k: 'bestOn', l: 'Best-view band', t: 'check' }, { k: 'bestM', l: 'Best-view band, pixels in from each edge', t: 'nums', wide: 1, show: c => c.bestOn },
       { k: 'tTitle', l: 'Name and size', t: 'check' }, { k: 'tMarks', l: 'Center lines and circle', t: 'check' }, { k: 'tGrid', l: 'Grid', t: 'check' },
-      { k: 'tOver', l: 'Shade the overlaps', t: 'check', show: isMulti }, { k: 'tRef', l: 'Show one 4K file', t: 'check', show: c => c.w > 3840 || c.h > 2160 },
+      { k: 'tOver', l: 'Shade the overlaps', t: 'check', show: isMulti }, { k: 'tRef', l: 'Show one 4K file', t: 'check', show: c => c.w > 3840 || c.h > 2160 }, { k: 'tHd', l: 'Show one 1080p file', t: 'check', show: c => c.w > 1920 || c.h > 1080 }, { frames: 1 },
       { k: 'cTitle', l: 'Title color', t: 'color' }, { k: 'cGround', l: 'Background', t: 'color' }], tpl],
     ['Walls, railings and other areas', [{ areas: 1 }], tpl],
     ['Image', [
@@ -67,7 +68,7 @@
       { k: 'cA', l: 'Panel color 1', t: 'color', show: c => house(c) || c.corners }, { k: 'cB', l: 'Panel color 2', t: 'color', show: c => house(c) || c.corners }], pat],
     ['Labels and marks', [
       { k: 'style', l: 'Style', t: 'seg', wide: 1, o: [['house', 'House panel'], ['classic', 'Classic text'], ['off', 'Off']] },
-      { k: 'info', l: 'Name and size text', t: 'check', show: label }, { k: 'showProject', l: 'Project name', t: 'check', show: c => c.info && label(c) }, { k: 'infoSize', l: 'Text size %', t: 'range', min: 20, max: 150, cap: 200, show: label },
+      { k: 'info', l: 'Name and size text', t: 'check', show: label }, { k: 'showProject', l: 'Project name', t: 'check', show: c => c.info && label(c) }, { k: 'infoSize', l: 'Label size %', t: 'range', min: 20, max: 150, cap: 200, show: label },
       { k: 'textAlpha', l: 'Text background %', t: 'range', min: 0, max: 100, cap: 100, show: c => c.style === 'classic' },
       { k: 'infoAlpha', l: 'Panel background %', t: 'range', min: 0, max: 100, cap: 100, show: house },
       { k: 'frameAlpha', l: 'Panel frame %', t: 'range', min: 0, max: 100, cap: 100, show: house },
@@ -81,12 +82,13 @@
   ];
   const FIELDS = SECTIONS.flatMap(s => s[1]);
   const opt = o => o.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  $('ctl').innerHTML = SECTIONS.map(([t, fs], i) => `<details id="sec-${i}" ${/^(Color|Logo)$/.test(t) ? '' : 'open'}><summary>${t}</summary>${fs.map(f => {
+  const drawn = SECTIONS.map(([t, fs], i) => `<details id="sec-${i}" ${/^(Color|Logo)$/.test(t) ? '' : 'open'}><summary>${t}</summary>${fs.map(f => {
     if (f.note) return `<p id="${f.note}" class="calc"></p>`;
     if (f.calc) return '<p id="calc"></p>';
     if (f.check) return '<ol><li>Put each projector\'s own marker file on that projector. Turn edge blending off and leave the geometry as it is.</li><li>Darken the room. Stand back so one photo shows everything, and tap a marker so the phone sets its exposure.</li><li>Choose the photo here, follow the directions, then shoot again. If one photo can\'t show it all, take several that share some markers and choose them together.</li></ol><div class="row" style="margin-bottom:12px"><button class="go" id="ckfiles">Download marker files</button></div>';
     if (f.photos) return '<div class="row" style="margin-bottom:12px"><button class="go" id="ckadd">Choose photos</button><button id="cksim">Try a simulated photo</button><button id="ckclear">Clear</button></div><div id="shots"></div><div class="f" id="row-ckTarget"><label for="f-ckTarget">Line up to</label><select id="f-ckTarget"></select></div><p class="calc" id="ckwall">Drag the four yellow targets in photo 1 to where the corners of the canvas should land.</p>';
     if (f.results) return '<div class="row" style="margin-bottom:12px"><button class="b" id="simagain">Apply and shoot again</button><button id="ckreport">Save directions</button></div><div id="ckout" aria-live="polite"></div>';
+    if (f.frames) return `<div id="frames"><p class="calc">Drag a frame in the preview to move it.</p><div class="row" style="margin-bottom:12px">${Object.entries(FILE_FRAMES).map(([k, f]) => `<button data-k="${k}">Center ${f.n}</button>`).join('')}</div></div>`;
     if (f.areas) return `<p class="calc">Add an area, then drag it in the preview. Drag its edges to resize it.</p><div class="row" id="addarea" style="margin-bottom:12px">${Object.entries(AREA_KINDS).map(([v, k]) => `<button data-v="${v}">+ ${k.l}</button>`).join('')}</div><div id="areas"></div>`;
     if (f.imgbtn) return '<div class="row" style="margin:4px 0 12px"><button class="go" id="pick">Choose an image</button></div>';
     if (f.btn) return '<div class="row" style="margin-bottom:12px"><button id="addlogo">Add a logo</button><button id="dellogo">Remove this logo</button></div>';
@@ -103,7 +105,9 @@
       color: () => `<div><input id="${id}" type="color">${f.sw ? `<div class="sw">${[['#ff0025', 'Red'], ['#00ff00', 'Green'], ['#0000ff', 'Blue'], ['#ffffff', 'White'], ['#00ffff', 'Cyan'], ['#ff00ff', 'Magenta'], ['#ffff00', 'Yellow']].map(([v, t]) => `<button data-c="${v}" aria-label="${t} lines" title="${t}" style="background:${v}"></button>`).join('')}</div>` : ''}</div>`
     }[f.t]();
     return `<div class="f${f.wide ? ' w' : ''}" id="row-${f.k}">${['wh', 'seg', 'nums'].includes(f.t) ? `<span>${f.l}</span>` : `<label for="${id}">${f.l}</label>`}${inp}</div>`;
-  }).join('')}</details>`).join('');
+  }).join('')}</details>`);
+  // Surface and projectors, then the settings of the picture: one under the other, or side by side when there is room.
+  $('ctl').innerHTML = [drawn.slice(0, 2), drawn.slice(2)].map(a => `<div class="part">${a.join('')}</div>`).join('');
 
   // ---------- state ----------
   const sig = () => JSON.stringify(S.cfg);
@@ -142,7 +146,7 @@
     o.areas = (Array.isArray(o.areas) ? o.areas : []).filter(a => Object.hasOwn(AREA_KINDS, a?.k)).slice(0, 40).map(a => fixArea({ k: a.k, n: String(a.n ?? '').slice(0, 80), x: a.x, y: a.y, w: a.w, h: a.h }));
     if (!/^[\w-]{0,64}$/.test(o.img)) o.img = ''; o.imgName = o.imgName.slice(0, 120);
     for (const k of ['imgW', 'imgH']) o[k] = Math.max(0, Math.min(100000, Math.round(o[k]) || 0));
-    for (const k of ['imgX', 'imgY']) o[k] = clampPos(o[k]);
+    for (const k of ['imgX', 'imgY', 'refX', 'refY', 'hdX', 'hdY']) o[k] = clampPos(o[k]);
     derive(o); o.cell = Math.max(1, o.cell); return o;
   };
   const clampPos = n => Math.max(-99999, Math.min(99999, Math.round(n) || 0));
@@ -159,7 +163,7 @@
     for (const b of $('kind').children) b.setAttribute('aria-pressed', b.dataset.v === c.kind);
     $('dli').hidden = !pat(c); $('dlg').hidden = !tpl(c); $('cv').classList.toggle('edit', !pat(c)); $('cv').classList.toggle('photo', ck(c));
     $('cv').tabIndex = pat(c) || ck(c) ? -1 : 0; $('cv').setAttribute('aria-label', pat(c) ? 'Test pattern preview' : ck(c) ? 'Marker pattern, or a photo with its markers outlined' : tpl(c) ? 'Content template. Drag areas, or nudge the selected one with the arrow keys.' : 'Placed image. Drag to move it, or nudge it with the arrow keys.');
-    areaList(c); imageInfo(c); checkPanel(c);
+    areaList(c); frameRow(c); imageInfo(c); checkPanel(c);
     for (const f of FIELDS) {
       if (!f.k) continue;
       const el = $('f-' + f.k); $('row-' + f.k).hidden = f.show ? !f.show(c) : false;
@@ -181,7 +185,7 @@
   // Groups of small number boxes: overlaps, finished size and crop. Rebuilt only when the set of boxes changes.
   const nums = (k, el, c) => {
     const L = blendLayout(c), many = c.ovEach && Math.max(c.cols, c.rows) > 2, setAt = (key, i, v) => { const a = many ? L[key].slice() : [0]; a[i] = v; return { [key]: a }; };
-    const four = (key, all, names) => names.map((t, i) => [t, all[i], v => { const a = [...all]; a[i] = v; return { [key]: a }; }]);
+    const four = (key, all, names) => names.map((t, i) => [t, all[i], v => { const a = [...all]; a[i] = v; return key === 'safe' ? { safe: a, safeK: 100 } : { [key]: a }; }]); // typed margins become the new 100%
     const list = k === 'safeM' ? four('safe', safeMargins(c), ['Left', 'Right', 'Top', 'Bottom']) : k === 'bestM' ? four('best', bestMargins(c), ['Top', 'Bottom'])
       : k === 'imgPos' ? (b => [['From left', b.x, v => ({ imgX: Math.round(v - (c.w - b.w) / 2) })], ['From top', b.y, v => ({ imgY: Math.round(v - (c.h - b.h) / 2) })]])(imageBox(c))
       : k === 'crop' ? [['Left', 'cropL'], ['Right', 'cropR'], ['Top', 'cropT'], ['Bottom', 'cropB']].map(([t, p]) => [t, c[p], v => ({ [p]: clampCrop(c, p, v) })])
@@ -247,10 +251,18 @@
   // Full screen and Actual pixels show the real pixels.
   const big = document.createElement('canvas');
   let bare = false; try { bare = localStorage.getItem('hide-preview') === '1'; } catch { }
+  // The sizes set with the bars: the preview's share of the window height, and the width of the settings. 0 is standard.
+  const size = { y: 0, x: 0 }; try { const o = JSON.parse(localStorage.getItem('sizes')); for (const k of ['y', 'x']) if (o?.[k] > 0) size[k] = +o[k]; } catch { }
+  const wide = () => innerWidth > 900;
+  // The tallest the preview may be, leaving the buttons and a strip of the saves in sight.
+  const room = () => Math.max(80, $('left').clientHeight - ($('stage').offsetHeight - $('view').offsetHeight) - 12 - 110);
   const show = () => {
+    const split = $('ctl').parentElement.style; size.x ? split.setProperty('--set', size.x + 'px') : split.removeProperty('--set');
+    $('ctl').classList.toggle('two', wide() && $('ctl').clientWidth >= 700);
     if (bare) return;
     const c = { w: big.width, h: big.height }, cv = $('cv'), real = $('view').classList.contains('real'), exact = real || document.fullscreenElement === cv;
-    const vw = $('view').clientWidth, vh = innerHeight * (innerWidth > 900 ? 0.48 : 0.36), k = Math.min(vw / c.w, vh / c.h);
+    const vw = $('view').clientWidth, vh = wide() ? Math.min(innerHeight * (size.y || 0.48), room()) : innerHeight * 0.36, k = Math.min(vw / c.w, vh / c.h);
+    $('stage').style.setProperty('--ph', vh + 'px');
     const cw = real ? c.w / devicePixelRatio : c.w * k, ch = real ? c.h / devicePixelRatio : c.h * k;
     const pw = exact ? c.w : Math.max(1, Math.round(cw * devicePixelRatio)), ph = exact ? c.h : Math.max(1, Math.round(ch * devicePixelRatio));
     if (cv.width !== pw) cv.width = pw; if (cv.height !== ph) cv.height = ph;
@@ -262,6 +274,26 @@
     for (const i of [0, 0.5, 1]) for (const j of [0, 0.5, 1]) if (i !== 0.5 || j !== 0.5) x.fillRect(l + w * i - 4 * r, t + h * j - 4 * r, 8 * r, 8 * r);
   };
   addEventListener('resize', show); document.addEventListener('fullscreenchange', show);
+  for (const [id, k] of [['gripY', 'y'], ['gripX', 'x']]) {
+    const g = $(id), now = () => k === 'y' ? $('view').offsetHeight : $('ctl').offsetWidth;
+    const put = (px, keep) => {
+      if (k === 'x') size.x = Math.round(Math.max(320, Math.min($('ctl').parentElement.clientWidth - 32 - 440, px)));
+      else { // no taller than the picture gets at this width
+        const full = $('view').classList.contains('real') ? Infinity : $('view').clientWidth * big.height / big.width; size.y = Math.max(80, Math.min(room(), full, px)) / innerHeight;
+      }
+      show(); if (keep) keepSizes();
+    };
+    const keepSizes = () => { try { localStorage.setItem('sizes', JSON.stringify(size)); } catch { } };
+    let from = null;
+    g.onpointerdown = e => { if (e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); from = { at: k === 'y' ? e.clientY : e.clientX, px: now(), moved: false }; g.classList.add('on'); };
+    g.onpointermove = e => { if (!from) return; const d = k === 'y' ? e.clientY - from.at : from.at - e.clientX; if (d || from.moved) { from.moved = true; put(from.px + d); } };
+    g.onpointerup = g.onpointercancel = () => { if (from?.moved) keepSizes(); from = null; g.classList.remove('on'); };
+    g.ondblclick = () => { size[k] = 0; show(); keepSizes(); };
+    g.onkeydown = e => {
+      const step = { ArrowDown: ['y', 1], ArrowUp: ['y', -1], ArrowLeft: ['x', 1], ArrowRight: ['x', -1] }[e.key];
+      if (e.key === 'Enter') { e.preventDefault(); g.ondblclick(); } else if (step?.[0] === k) { e.preventDefault(); put(now() + step[1] * 30, true); }
+    };
+  }
   let raf = 0;
   const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (bare) return; render(big, S.cfg, which, true); if (im(S.cfg) && S.cfg.guides) guidesOn(big); show(); }); };
 
@@ -274,7 +306,7 @@
     const x = cv.getContext('2d'), k = cv.width / f.w; x.setTransform(k, 0, 0, k, -f.x * k, -f.y * k);
     x.save(); x.beginPath(); x.rect(0, 0, c.w, c.h); x.clip(); drawTemplate(x, c, null, S.v, true); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0);
   };
-  const SHARED = ['safeOn', 'safe', 'bestOn', 'best', 'areas', 'tGrid', 'tMarks', 'tTitle', 'tOver', 'tRef', 'cTitle', 'cGround'], names = {};
+  const SHARED = ['safeOn', 'safe', 'safeK', 'bestOn', 'best', 'areas', 'tGrid', 'tMarks', 'tTitle', 'tOver', 'tRef', 'refX', 'refY', 'tHd', 'hdX', 'hdY', 'cTitle', 'cGround'], names = {};
   const plain = c => SHARED.every(k => JSON.stringify(c[k]) === JSON.stringify(D[k]));
   $('kind').onclick = e => {
     const kind = e.target.dataset.v, c = S.cfg; if (!kind || kind === c.kind) return;
@@ -389,6 +421,17 @@
     c.areas.forEach((a, i) => { const row = box.children[i], f = row.querySelectorAll('select,input'); row.classList.toggle('on', i === sel); [a.k, a.n, a.x, a.y, a.w, a.h].forEach((v, j) => put(f[j], v)); });
   };
 
+  // The 4K and 1080p outlines. held: the one the arrow keys move.
+  let held = null;
+  const frameRow = c => {
+    const on = fileFrames(c); $('frames').hidden = !on.length;
+    for (const b of $('frames').querySelectorAll('button')) { const f = on.find(f => f.k === b.dataset.k); b.hidden = !f; b.disabled = !f || (f.x === Math.round((c.w - f.w) / 2) && f.y === Math.round((c.h - f.h) / 2)); }
+  };
+  const moveFrame = (f, x, y, tag) => { // kept on the canvas
+    const c = S.cfg, d = (v, room) => Math.round((Math.max(0, Math.min(room, v)) - room / 2) * 2) / 2; set({ [f.kx]: d(x, c.w - f.w), [f.ky]: d(y, c.h - f.h) }, tag);
+  };
+  $('frames').onclick = e => { const f = FILE_FRAMES[e.target.dataset.k]; if (f) set({ [f.kx]: 0, [f.ky]: 0 }, 'center' + Date.now()); };
+
   // Images. The original stays in memory while the page is open. Saving stores it with the page.
   let assets = null; const pics = {}, loading = {};
   window.pictureFor = id => { if (id && !pics[id] && !loading[id]) fetchPicture(id); return pics[id]?.image || null; };
@@ -442,6 +485,13 @@
     const as = S.cfg.areas, on = sel >= 0 && as[sel] && grab(as[sel], p); if (on) return [sel, on];
     let hit = null; as.forEach((a, i) => { const g = grab(a, p); if (g && (!hit || a.w * a.h <= as[hit[0]].w * as[hit[0]].h)) hit = [i, g]; }); return hit; // the smallest one wins
   };
+  // What a press on a template would take hold of. A frame's outline beats an area's inside. Its inside gives way to
+  // anything but a wall section, which would otherwise cover it.
+  const pickAny = p => {
+    const c = S.cfg, area = pickArea(p), edge = g => g[0] || g[1]; let f = null;
+    for (const b of fileFrames(c)) { const g = grab(b, p); if (g && (!f || (!edge(f.g) && !!edge(g)) || (!!edge(f.g) === !!edge(g) && b.w * b.h < f.b.w * f.b.h))) f = { b, g }; }
+    return f && (!area || (!edge(area[1]) && (edge(f.g) || c.areas[area[0]].k === 'wall'))) ? { frame: f.b } : area && { area };
+  };
   const CURSOR = { '0,0': 'move', '1,0': 'ew-resize', '-1,0': 'ew-resize', '0,1': 'ns-resize', '0,-1': 'ns-resize', '1,1': 'nwse-resize', '-1,-1': 'nwse-resize', '1,-1': 'nesw-resize', '-1,1': 'nesw-resize' };
   const cvs = $('cv'); let drag = null, dragN = 0;
   cvs.onpointerdown = e => {
@@ -449,18 +499,22 @@
     if (ck(S.cfg)) { if (shotAt(S.cfg) && (wallDrag = nearWall(e)) >= 0) { cvs.setPointerCapture(e.pointerId); e.preventDefault(); } return; }
     const p = at(e), c = S.cfg;
     if (im(c)) { if (!c.imgW) return $('imgfile').click(); drag = { p, x: c.imgX, y: c.imgY }; }
-    else { const hit = pickArea(p); sel = hit ? hit[0] : -1; areaList(c); show(); if (!hit) return; drag = { p, a: { ...c.areas[sel] }, g: hit[1] }; $('areas').children[sel].scrollIntoView({ block: 'nearest' }); }
+    else { const any = pickAny(p), hit = any?.area; held = any?.frame?.k || null; if (held) { sel = -1; areaList(c); show(); drag = { p, f: any.frame }; } else { sel = hit ? hit[0] : -1; areaList(c); show(); if (!hit) return; drag = { p, a: { ...c.areas[sel] }, g: hit[1] }; $('areas').children[sel].scrollIntoView({ block: 'nearest' }); } }
     drag.id = ++dragN; cvs.setPointerCapture(e.pointerId); cvs.focus({ preventScroll: true }); e.preventDefault();
   };
   cvs.onpointermove = e => {
     const c = S.cfg; if (pat(c)) return cvs.style.cursor = '';
     if (ck(c)) { const s = shotAt(c); if (!s) return cvs.style.cursor = ''; if (wallDrag < 0) return cvs.style.cursor = nearWall(e) >= 0 ? 'grab' : ''; const [x, y] = photoPoint(e); wall = wall.map((p, i) => i === wallDrag ? [Math.max(0, Math.min(s.w, x)), Math.max(0, Math.min(s.h, y))] : p); checkPanel(c); return paint(); }
-    const p = at(e); if (!drag) { const h = tpl(c) && pickArea(p); return cvs.style.cursor = tpl(c) ? (h ? CURSOR[h[1].join()] : 'default') : ''; }
+    const p = at(e); if (!drag) { const h = tpl(c) && pickAny(p); return cvs.style.cursor = tpl(c) ? (h?.frame ? 'move' : h ? CURSOR[h.area[1].join()] : 'default') : ''; }
     lastAt = Date.now(); // one drag is one undo step
     const dx = p.x - drag.p.x, dy = p.y - drag.p.y, near = 8 * p.px;
     if (im(c)) {
       const b = imageBox({ ...c, imgX: drag.x + dx, imgY: drag.y + dy });
       return set({ imgX: Math.round(drag.x + dx + snap([b.x, b.x + b.w / 2, b.x + b.w], [0, c.w / 2, c.w], near)), imgY: Math.round(drag.y + dy + snap([b.y, b.y + b.h / 2, b.y + b.h], [0, c.h / 2, c.h], near)) }, 'drag' + drag.id);
+    }
+    if (drag.f) {
+      const f = drag.f, x = f.x + dx, y = f.y + dy, o = [...c.areas, ...fileFrames(c).filter(b => b.k !== f.k)];
+      return moveFrame(f, x + snap([x, x + f.w / 2, x + f.w], [0, c.w / 2, c.w, ...o.flatMap(b => [b.x, b.x + b.w])], near), y + snap([y, y + f.h / 2, y + f.h], [0, c.h / 2, c.h, ...o.flatMap(b => [b.y, b.y + b.h])], near), 'drag' + drag.id);
     }
     const { a, g } = drag, rest = c.areas.filter((_, i) => i !== sel), X = [0, c.w / 2, c.w, ...rest.flatMap(o => [o.x, o.x + o.w])], Y = [0, c.h / 2, c.h, ...rest.flatMap(o => [o.y, o.y + o.h])];
     const axis = (s, len, d, side, lines) => {
@@ -479,7 +533,7 @@
   }, { passive: false });
   cvs.onkeydown = e => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], c = S.cfg, n = e.shiftKey ? 10 : 1; if (!d || pat(c) || ck(c)) return;
-    if (im(c)) set({ imgX: c.imgX + d[0] * n, imgY: c.imgY + d[1] * n }, 'nudge'); else if (c.areas[sel]) setArea(sel, { x: c.areas[sel].x + d[0] * n, y: c.areas[sel].y + d[1] * n }, 'nudge'); else return;
+    if (im(c)) set({ imgX: c.imgX + d[0] * n, imgY: c.imgY + d[1] * n }, 'nudge'); else if (c.areas[sel]) setArea(sel, { x: c.areas[sel].x + d[0] * n, y: c.areas[sel].y + d[1] * n }, 'nudge'); else { const f = fileFrames(c).find(f => f.k === held); if (!f) return; moveFrame(f, f.x + d[0] * n, f.y + d[1] * n, 'nudge'); }
     e.preventDefault();
   };
 

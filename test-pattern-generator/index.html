@@ -48,14 +48,14 @@ h2{font-size:22px;margin:0 0 6px}
 .acts label{flex:1 1 140px;font-size:14px;color:var(--dim)}.acts[hidden]{display:none}
 body.drop::after{content:"Drop images or config files here";position:fixed;inset:12px;border:4px dashed var(--a);border-radius:22px;background:#07070be0;display:grid;place-items:center;font:600 30px Antonio,sans-serif;z-index:8}
 #empty{color:var(--dim);margin:0}
-#ctl{display:grid;gap:10px}
+#ctl,.part{display:grid;gap:10px;align-content:start}.part:not(:has(>details:not([hidden]))),.grip{display:none}
 #ctl details{background:var(--panel);border-radius:22px 6px 6px 22px;border-left:14px solid var(--a);padding:0 14px}
 #ctl details:nth-of-type(even){border-color:var(--b)}
 summary{font-size:20px;min-height:46px;display:flex;align-items:center;cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--dim)}details[open] summary::after{content:"\2212"}
 .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;align-items:center;min-height:44px;margin-bottom:8px}
-.f.w{grid-template-columns:minmax(0,1fr)}.f[hidden]{display:none}
+.f.w{grid-template-columns:minmax(0,1fr)}.f[hidden],#frames[hidden],#frames button[hidden]{display:none}
 .f>span,.f>label{font-size:15px;color:var(--dim)}
 input:not([type=checkbox],[type=range],[type=color]),select{width:100%;height:44px;background:#07070b;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 10px;font:16px Inter,sans-serif}
 input[type=color]{width:100%;height:44px;background:none;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer}
@@ -75,15 +75,20 @@ input[type=checkbox]:checked{background:var(--a)}input[type=checkbox]:checked::b
 #guide{width:min(1100px,calc(100vw - 24px));height:min(860px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;border:0;border-left:16px solid var(--a);border-radius:28px 8px 8px 28px;background:var(--panel);color:var(--ink);overflow:hidden}
 #guide[open]{display:grid;grid-template:auto minmax(0,1fr)/220px minmax(0,1fr)}#guide::backdrop{background:#000b}
 #guide header small{color:var(--dim);font-size:14px;margin-right:auto}#guide header{grid-column:1/-1;display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);width:auto}
-#guide nav{overflow-y:auto;padding:12px;display:grid;gap:4px;align-content:start}#guide nav button{text-align:left;border-radius:8px;min-height:40px;padding:4px 12px;font-size:16px;line-height:1.2}#guide #checkup{margin-top:8px;border:2px solid var(--b)}
-#guide .text{overflow-y:auto;overscroll-behavior:contain;padding:4px 28px 40px;outline-offset:-3px}#guide .text>*{max-width:72ch}
+#guide nav{overflow-y:auto;padding:12px;display:grid;gap:4px;align-content:start}#guide nav button{text-align:left;border-radius:8px;min-height:40px;padding:4px 12px;font-size:16px;line-height:1.2}#guide nav [aria-current]{background:var(--b);color:#221103}#guide nav [aria-current]:hover{background:#f7bd87}#guide #checkup{margin-top:8px;border:2px solid var(--b)}
+#guide .text{overflow-y:auto;overscroll-behavior:contain;padding:4px 28px 40px;outline-offset:-3px}#guide .text.quiet{outline:none}#guide .text>*{max-width:72ch}
 #guide h2{font-size:28px;color:var(--a);margin:28px 0 8px}#guide h3{font:600 20px Antonio,sans-serif;color:var(--b);margin:22px 0 6px}#guide p{margin:0 0 12px}#guide ul,#guide ol{margin:0 0 14px;padding-left:22px}#guide li{margin-bottom:6px}
 @media(max-width:1080px){body>header{grid-template-columns:clamp(40px,8vw,120px) auto minmax(20px,1fr) auto}#kind{grid-column:1/-1;grid-row:2}#help{grid-row:1;grid-column:4}}
 @media(max-width:700px){#guide[open]{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}#guide nav{display:flex;overflow-x:auto}#guide nav button{flex:none}#guide .text{padding:4px 16px 40px}}
+/* The bars between the preview, the saves and the settings. Only on wide screens, where all three are side by side. */
 /* Wide: the page itself never scrolls. The preview stays put, and the saved list and the controls scroll on their own. */
 @media(min-width:901px){
 html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column}body>header,main{width:100%}
-main{flex:1;min-height:0;padding-bottom:12px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+main{flex:1;min-height:0;padding-bottom:12px;align-items:stretch;grid-template:minmax(0,1fr)/minmax(0,1fr) 20px clamp(320px,var(--set,390px),max(320px,100% - 440px));gap:0}
+.grip{display:grid;place-items:center;cursor:col-resize;touch-action:none;user-select:none;-webkit-user-select:none}.grip::before{content:"";width:5px;height:64px;border-radius:3px;background:#4a4458}.grip:hover::before,.grip.on::before{background:var(--b)}
+#gripY{cursor:row-resize;height:20px;margin:-10px 0}#gripY::before{width:64px;height:5px}#stage.bare #gripY{display:none}
+#view,#cv{max-height:var(--ph,48vh)}
+#ctl.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #left{display:flex;flex-direction:column;min-height:0;gap:12px}#stage{flex:none}
 #lib,#ctl{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}#lib{flex:1}#ctl{align-content:start;padding-right:6px}
 }
@@ -96,6 +101,7 @@ main{flex:1;min-height:0;padding-bottom:12px;align-items:stretch;grid-template-r
   <section id="stage" aria-label="Preview">
     <div class="seg" id="which" role="group" aria-label="Show" hidden></div>
     <div id="view"><canvas id="cv" width="3840" height="2160" role="img" aria-label="Test pattern preview"></canvas></div>
+    <div class="grip" id="gripY" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Preview height" title="Drag to resize. Double-click to reset."></div>
     <div class="row">
       <button class="go" id="dl">Download PNG</button><button class="b" id="dli">Download inverted</button><button class="b" id="dlg" hidden>Download guides only</button>
       <button class="go" id="zip" hidden>Download all (zip)</button><button id="cfgdl">Download config</button><button id="full">Full screen</button><button id="real" aria-pressed="false">Actual pixels</button><button id="hidep">Hide preview</button>
@@ -108,6 +114,7 @@ main{flex:1;min-height:0;padding-bottom:12px;align-items:stretch;grid-template-r
     <div id="saved"></div><p id="empty" hidden>Nothing saved yet. Set up a pattern and press Save, or drop a config file here.</p>
   </section>
 </div>
+<div class="grip" id="gripX" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Settings width" title="Drag to resize. Double-click to reset."></div>
 <div id="ctl"></div>
 </main>
 <div id="toast" role="status"></div>

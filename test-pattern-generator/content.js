@@ -1,7 +1,7 @@
 // Content templates and placed images. They share the surface, the projectors and the blend with the test patterns,
 // so a finished picture lines up pixel for pixel with the grid that was used to set up the projectors.
 Object.assign(window.PATTERN_DEFAULTS, {
-  kind: 'pattern', safeOn: true, safe: [], bestOn: false, best: [], areas: [], tGrid: true, tMarks: true, tTitle: true, tOver: false, tRef: false,
+  kind: 'pattern', safeOn: true, safe: [], safeK: 100, bestOn: false, best: [], areas: [], tGrid: true, tMarks: true, tTitle: true, tOver: false, tRef: false, refX: 0, refY: 0, tHd: false, hdX: 0, hdY: 0,
   cTitle: '#2ec8f0', cGround: '#1b1f27',
   img: '', imgName: '', imgW: 0, imgH: 0, imgFit: 'fill', imgScale: 100, imgX: 0, imgY: 0, cFill: '#000000', guides: true
 });
@@ -16,8 +16,20 @@ Object.assign(window.PATTERN_DEFAULTS, {
   const cond = (px, wt = 600) => `${wt} ${px}px Antonio, "Arial Narrow", Arial, sans-serif`;
 
   // Margins in pixels: left, right, top, bottom for the safe area, and top, bottom for the best-view band.
-  window.safeMargins = c => c.safe.length === 4 ? c.safe : Array(4).fill(Math.round(Math.min(c.w, c.h) * 0.06));
+  // The slider scales the safe area's four margins together, up to where a tenth of the canvas is left.
+  window.safeMargins = c => {
+    const [l, r, t, b] = c.safe.length === 4 ? c.safe : Array(4).fill(Math.round(Math.min(c.w, c.h) * 0.06)), k = c.safeK / 100;
+    const z = k > 1 ? Math.max(1, Math.min(k, 0.9 * c.w / (l + r || 1), 0.9 * c.h / (t + b || 1))) : k;
+    return [l, r, t, b].map(m => Math.round(m * z));
+  };
   window.bestMargins = c => c.best.length === 2 ? c.best : Array(2).fill(Math.round(c.h * 0.15));
+
+  // Outlines of what one 4K or 1080p file covers at full size. Kept as a distance from the center of the canvas, 0 being centered.
+  window.FILE_FRAMES = { tRef: { w: 3840, h: 2160, kx: 'refX', ky: 'refY', n: '4K', col: REF, big: true, text: 'One 3840 × 2160 file at full size covers this much', short: 'One 4K file' }, tHd: { w: 1920, h: 1080, kx: 'hdX', ky: 'hdY', n: '1080p', col: '#ff9a62', text: 'One 1920 × 1080 file', short: 'One 1080p file' } };
+  window.fileFrames = c => Object.entries(FILE_FRAMES).filter(([k, f]) => c[k] && (c.w > f.w || c.h > f.h)).map(([k, f]) => {
+    const w = Math.min(c.w, f.w), h = Math.min(c.h, f.h), put = (room, d) => Math.max(0, Math.min(room, Math.round(room / 2 + d)));
+    return { ...f, k, w, h, x: put(c.w - w, c[f.kx]), y: put(c.h - h, c[f.ky]) };
+  });
 
   // The sections that get their own safe area and title: the wall sections, or else the whole canvas.
   window.templateParts = c => {
@@ -49,9 +61,10 @@ Object.assign(window.PATTERN_DEFAULTS, {
         }
       }
     }
+    const taken = []; // what the labels cover, so the file frames' labels can find a clear spot
     const plate = (s, px, py, size, col, align = 'center', wt = 600) => {
       x.font = cond(size, wt); const tw = x.measureText(s).width, a = align === 'left' ? px : align === 'right' ? px - tw : px - tw / 2;
-      x.fillStyle = c.cGround + 'e0'; x.fillRect(a - size * 0.3, py - size * 0.72, tw + size * 0.6, size * 1.44);
+      x.fillStyle = c.cGround + 'e0'; x.fillRect(a - size * 0.3, py - size * 0.72, tw + size * 0.6, size * 1.44); taken.push([a - size * 0.3, py - size * 0.72, tw + size * 0.6, size * 1.44]);
       x.fillStyle = col; x.textAlign = 'left'; x.fillText(s, a, py + size * 0.05); x.textAlign = 'center'; return tw;
     };
     const fit = (s, size, room, wt) => { x.font = cond(size, wt); const m = x.measureText(s).width; return m > room ? size * room / m : size; };
@@ -86,10 +99,7 @@ Object.assign(window.PATTERN_DEFAULTS, {
       x.restore();
     }
     for (const p of parts) if (!p.whole) { x.strokeStyle = p.col; x.lineWidth = lw * 2; x.strokeRect(p.x + lw, p.y + lw, p.w - lw * 2, p.h - lw * 2); }
-    if (c.tRef && (w > 3840 || h > 2160)) {
-      const rw = Math.min(w, 3840), rh = Math.min(h, 2160), b = { x: Math.round((w - rw) / 2), y: Math.round((h - rh) / 2), w: rw, h: rh }; dash(b, REF, lw);
-      const t = 'One 3840 × 2160 file at full size covers this much', f = fit(t, U * 0.024, rw * 0.7); plate(t, w / 2, Math.max(b.y + f * 1.4, parts[0].whole && c.safeOn ? parts[0].safe.y + f * 1.6 : 0), f, REF);
-    }
+    const frames = fileFrames(c); for (const b of frames) dash(b, b.col, lw);
 
     for (const p of parts) {
       const s = p.safe, u = Math.min(s.w, s.h), cx = s.x + s.w / 2, cy = s.y + s.h / 2; if (u <= 0) continue;
@@ -115,9 +125,9 @@ Object.assign(window.PATTERN_DEFAULTS, {
         .map(([t, z, col, wt]) => { z = fit(t, z, Math.min(s.w * 0.84, u * 2), wt); x.font = cond(z, wt); return { t, z, col, wt, w: x.measureText(t).width }; });
       const pic = logo && c.logo !== 'none' ? Math.min(u * 0.11 * c.logoSize / 100 / logo.height, s.w * 0.6 / logo.width) : 0;
       const H = top.reduce((a, l) => a + l.z * 1.3, 0) + (pic ? logo.height * pic + u * 0.02 : 0), W = Math.max(...top.map(l => l.w), pic ? logo.width * pic : 0) + u * 0.1;
-      let y = cy - H / 2; x.fillStyle = c.cGround; x.fillRect(cx - W / 2, y - u * 0.02, W, H + u * 0.04);
-      for (const l of top) { x.font = cond(l.z, l.wt); x.fillStyle = l.col; x.fillText(l.t, cx, y + l.z * 0.7); y += l.z * 1.3; }
-      if (pic) x.drawImage(logo, cx - logo.width * pic / 2, y + u * 0.02, logo.width * pic, logo.height * pic);
+      let y = cy - H / 2; x.fillStyle = c.cGround; x.fillRect(cx - W / 2, y - u * 0.02, W, H + u * 0.04); taken.push([cx - W / 2, y - u * 0.02, W, H + u * 0.04, 0.3]); // its empty parts are better than its words
+      for (const l of top) { x.font = cond(l.z, l.wt); x.fillStyle = l.col; x.fillText(l.t, cx, y + l.z * 0.7); taken.push([cx - l.w / 2, y, l.w, l.z * 1.3]); y += l.z * 1.3; }
+      if (pic) { const at = [cx - logo.width * pic / 2, y + u * 0.02, logo.width * pic, logo.height * pic]; x.drawImage(logo, ...at); taken.push(at); }
     }
     for (const a of c.areas) { // names last, so nothing covers them
       if (a.k === 'wall') continue;
@@ -128,7 +138,27 @@ Object.assign(window.PATTERN_DEFAULTS, {
       if (z < 6) continue;
       x.save(); x.translate(a.x + a.w / 2, a.y + a.h / 2); if (up) x.rotate(-Math.PI / 2);
       if (a.k === 'back') plate(t, 0, 0, z, K.col); else { x.font = cond(z, 700); x.fillStyle = '#fff'; x.fillText(t, 0, z * 0.05); }
-      x.restore();
+      x.restore(); if (a.k === 'back') taken.pop(); // that one was measured sideways or off center
+      x.font = cond(z, 700); const tw = x.measureText(t).width + z * 0.6, [bw, bh] = up ? [z * 1.44, tw] : [tw, z * 1.44]; taken.push([a.x + a.w / 2 - bw / 2, a.y + a.h / 2 - bh / 2, bw, bh]);
+    }
+
+    // The file frames' labels come last and go on top. Each tries the inside of its frame along the top, then along the
+    // bottom, just outside, and down the middle, until nothing is in the way. Crossing a line is better than covering a label.
+    const line = (b, t = lw * 3) => [[b.x, b.y, b.w, t], [b.x, b.y + b.h - t, b.w, t], [b.x, b.y, t, b.h], [b.x + b.w - t, b.y, t, b.h]];
+    const meets = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+    for (const b of frames) {
+      const lines = [...(c.safeOn ? parts.flatMap(p => line(p.safe, lw * 1.5)) : []), ...frames.flatMap(f => line(f)), ...(best ? [[0, bt, w, lw], [0, h - bb - lw, w, lw]] : [])];
+      let pick = null;
+      for (const [n, words] of [b.text, b.short].entries()) {
+        const f = fit(words, U * 0.024, b.w * 0.9), g = f * 0.9; x.font = cond(f); const tw = x.measureText(words).width + f * 0.6, th = f * 1.44;
+        const rows = [b.y + g, b.y + g + f * 2, b.y + b.h - g - th, b.y - g - th, b.y + b.h + g]; for (let y = b.y + g + f * 4; y < b.y + b.h - g - th; y += f * 2) rows.push(y);
+        const from = b.big ? 0.5 : 0, at = Array.from({ length: 21 }, (_, i) => i / 20).sort((p, q) => Math.abs(p - from) - Math.abs(q - from));
+        rows.forEach((y, r) => { if (y < 0 || y + th > h) return; for (const [i, t] of at.entries()) {
+          const box = [b.x + g + (b.w - g * 2 - tw) * t, y, tw, th], over = taken.reduce((a, o) => a + meets(box, o) * (o[4] || 1), 0) / (tw * th), cross = lines.some(l => meets(box, l));
+          const cost = over * 100 + (cross ? 5 : 0) + n * 4 + r * 0.5 + i * 0.05; if (!pick || cost < pick.cost) pick = { cost, words, f, x: box[0] + f * 0.3, y: y + f * 0.72 };
+        } });
+      }
+      if (pick) plate(pick.words, pick.x, pick.y, pick.f, b.col, 'left');
     }
   };
 

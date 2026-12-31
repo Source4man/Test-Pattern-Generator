@@ -253,36 +253,44 @@ window.PATTERN_DEFAULTS = {
     if (c.style === 'off') return;
     const tall = logo && logo.width / logo.height < 1.6 ? 1.5 : 1; // square-ish logos need more height to read
     if (c.style === 'classic') {
-      const y = f => h / 2 + (f - 0.5) * U, mw = w * 0.92, k = c.infoSize / 100;
+      // Laid out at 100% in fractions of U, 0.5 being the middle of the canvas, then scaled as one piece by K.
+      const textK = 1; // size of the text within the label, ready for a setting of its own
       const rows = [];
       if (c.info) {
         rows.push([c.name, 0.1, 0.195, 700], [`${w}px x ${h}px`, 0.05, 0.298, 600], [ratio, 0.05, 0.374, 400], [count.replace('×', 'x'), 0.05, 0.449, 400]);
         rows.push([(c.project && c.showProject ? c.project + ' · ' : '') + `${patternName(c)} v${version || 1}`, 0.04, 0.115, 600]);
         if (c.note) rows.push([c.note, 0.035, 0.55, 400]);
       }
-      const lineOf = ([t, z, f, wt]) => { const z2 = fit(t, px => cond(px, wt), U * z * k, mw); return { t, f, z: z2, w: x.measureText(t).width }; };
       // Bars and gray steps stack from 0.6 down and move up when they are large. The logo sits midway between whatever is
       // above it and the edge labels. Only a logo too tall for that space covers the labels, and after that the text.
       const bs = c.barsSize / 100, gs = c.graySize / 100, bh = c.bars ? (c.gray ? 0.09 : 0.14) * bs : 0, gh = c.gray ? (c.bars ? 0.05 : 0.09) * gs : 0;
-      const hasLogo = logo && c.logo !== 'none', lw2 = Math.min(mw, U * 0.9 * c.logoSize / 100);
-      const lh = hasLogo ? Math.min(0.146 * tall * c.logoSize / 100, lw2 * logo.height / logo.width / U) : 0;
+      const hasLogo = logo && c.logo !== 'none', lw1 = Math.min(w * 0.92, U * 0.9 * c.logoSize / 100);
+      const lh = hasLogo ? Math.min(0.146 * tall * c.logoSize / 100, lw1 * logo.height / logo.width / U) : 0;
       const edged = c.labels && c.type === 'grid' && s >= 10, foot = Math.min(0.97, 0.49 + (h / 2 - (edged ? fs * 1.5 : 0)) / U);
       const top = Math.max(c.note ? 0.58 : 0.5, Math.min(0.6, foot - 0.02 - bh - gh - lh));
-      const row = (f, hh, k, cols) => { const bw = Math.min(U * 1.2 * k, mw); strip(w / 2 - bw / 2, y(f), bw, U * hh, cols); cover(w / 2 - bw / 2, y(f), bw, U * hh); };
       const from = bh + gh ? top + bh + gh + 0.02 : c.info && c.note ? 0.59 : 0.5;
       const at = Math.min(0.99 - lh / 2, Math.max((from + foot) / 2, from + lh / 2));
+      // Above 100% the label grows until it fills the height between the edge labels, and moves over to stay inside.
+      const pad = c.textAlpha ? 0.03 : 0, spans = [...rows.map(([, z, f]) => [f - z * textK * 0.55, f + z * textK * 0.55]), ...(bh + gh ? [[top, top + bh + gh]] : []), ...(lh ? [[at - lh / 2, at + lh / 2]] : [])];
+      if (!spans.length) return;
+      const a0 = Math.min(...spans.map(s => s[0])) - pad, b0 = Math.max(...spans.map(s => s[1])) + pad;
+      const half = h / 2 / U - (edged ? fs * 1.5 / U : 0) - 0.01, want = c.infoSize / 100, K = want > 1 ? Math.min(want, Math.max(1, half * 2 / (b0 - a0))) : want;
+      const move = K > 1 ? Math.max(-half - (a0 - 0.5) * K, Math.min(0, half - (b0 - 0.5) * K)) : 0;
+      const V = U * K, y = f => h / 2 + (f - 0.5) * V + move * U, mw = w * 0.92 * Math.min(1, K), lw2 = Math.min(mw, V * 0.9 * c.logoSize / 100);
+      const lineOf = ([t, z, f, wt]) => { const z2 = fit(t, px => cond(px, wt), V * z * textK, mw); return { t, f, z: z2, w: x.measureText(t).width }; };
+      const row = (f, hh, k, cols) => { const bw = Math.min(V * 1.2 * k, mw); strip(w / 2 - bw / 2, y(f), bw, V * hh, cols); cover(w / 2 - bw / 2, y(f), bw, V * hh); };
       if (c.textAlpha && (rows.length || lh)) { // one plate behind the text and the logo; the bars lie across it
-        const all = rows.map(lineOf), m = U * 0.03, half = Math.max(lh ? Math.min(lw2, U * lh * logo.width / logo.height) : 0, ...all.map(l => l.w)) / 2 + m * 1.3;
-        const a = Math.max(0, Math.min(lh ? y(at) - U * lh / 2 : h, ...all.map(l => y(l.f) - l.z * 0.55)) - m);
-        const low = Math.max(lh ? y(at) + U * lh / 2 : 0, bh + gh ? y(top + bh + gh) : 0, ...all.map(l => y(l.f) + l.z * 0.55)), b = Math.min(h, low + Math.min(m, Math.max(U * 0.008, y(foot) - low)));
-        const l = Math.max(0, w / 2 - half), wide = Math.min(w, half * 2);
-        x.globalAlpha = c.textAlpha / 100; x.fillStyle = bg; x.beginPath(); x.roundRect(l, a, wide, b - a, U * 0.015); x.fill(); x.globalAlpha = 1; // projector and overlap tags may sit on the plate, just not on the text
+        const all = rows.map(lineOf), m = V * 0.03, side = Math.max(lh ? Math.min(lw2, V * lh * logo.width / logo.height) : 0, ...all.map(l => l.w)) / 2 + m * 1.3;
+        const a = Math.max(0, Math.min(lh ? y(at) - V * lh / 2 : h, ...all.map(l => y(l.f) - l.z * 0.55)) - m);
+        const low = Math.max(lh ? y(at) + V * lh / 2 : 0, bh + gh ? y(top + bh + gh) : 0, ...all.map(l => y(l.f) + l.z * 0.55)), b = Math.min(h, low + Math.min(m, Math.max(V * 0.008, y(foot) - low)));
+        const l = Math.max(0, w / 2 - side), wide = Math.min(w, side * 2);
+        x.globalAlpha = c.textAlpha / 100; x.fillStyle = bg; x.beginPath(); x.roundRect(l, a, wide, b - a, V * 0.015); x.fill(); x.globalAlpha = 1; // projector and overlap tags may sit on the plate, just not on the text
       }
       x.fillStyle = text;
       for (const r of rows) { const l = lineOf(r); x.fillText(l.t, w / 2, y(l.f)); cover(w / 2 - l.w / 2, y(l.f) - l.z * 0.55, l.w, l.z * 1.1); }
       if (c.bars) row(top, bh, bs, COLS);
       if (c.gray) row(top + bh, gh, gs, grays);
-      if (lh) drawLogo(w / 2, y(at), lw2, U * lh);
+      if (lh) drawLogo(w / 2, y(at), lw2, V * lh);
       return;
     }
 
