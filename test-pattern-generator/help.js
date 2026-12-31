@@ -244,18 +244,23 @@ The canvas size comes from the Surface and Projectors and blend settings.
 - **Safe margins %**: Scales all four safe area margins together. Higher makes the safe area smaller. 0 puts the line on the edge of the canvas.
 - **Safe area, pixels in from each edge**: Sets each safe area margin. They start at 6% of the canvas's shorter side. Typing a number sets Safe margins % back to 100.
 - **Best-view band**: Marks the strip that most visitors look at.
-- **Best-view band, pixels in from each edge**: Sets the distance from the top and bottom of the canvas to the band.
-- **Name and size**: Shows the title in the middle: project, surface, size, version and logo.
+- **Band direction**: Selects which way the best-view band runs: Side to side, or Top to bottom. Each direction keeps its own margins.
+- **Best-view band, pixels in from each edge**: Sets the distance from the edges of the canvas to the band: top and bottom, or left and right when it runs top to bottom.
+- **Name and size**: Shows the label in the middle: project, surface, size, version and logo.
+- **Label size %**: Scales that whole label, with its text and logo. It stops growing when it fills the safe area.
+- **Label background %**: Sets how solid the area behind the label is. Lower it to see the grid and outlines through it. The text and logo stay solid.
 - **Center lines and circle**: Draws lines through the middle of the safe area and a circle inside it, for judging proportions.
 - **Grid**: Draws a faint grid behind the template. Uses Spacing, Start from and Heavy line every from Test pattern.
 - **Shade the overlaps**: Lightens the strips where projectors overlap.
-- **Show one 4K file**: Outlines how much of the canvas a 3840 × 2160 file covers at 100%. Drag the outline to move it. Hidden if the canvas is no larger than that.
-- **Show one 1080p file**: Does the same for a 1920 × 1080 file.
-- **Center 4K** and **Center 1080p**: Move that outline back to the middle of the canvas.
-- **Title color**: Sets the color of the surface name in the title. With wall sections, the first one uses it.
+- **Show 4K files**: Outlines how much of the canvas a 3840 × 2160 file covers at 100%. Drag an outline to move it. Hidden if the canvas is no larger than that.
+- **Show 1080p files**: Does the same for a 1920 × 1080 file.
+- **Add 4K** and **Add 1080p**: Add another outline of that size, up to the number it takes to cover the canvas. With two or more, each gets a number.
+- **Remove 4K** and **Remove 1080p**: Remove the outline you dragged last, or else the newest one.
+- **Center 4K** and **Center 1080p**: Put all outlines of that size side by side in the middle of the canvas. If they don't fit side by side, they overlap evenly.
+- **Title color**: Sets the color of the surface name in the label. With wall sections, the first one uses it.
 - **Background**: Sets the color behind the whole template.
 
-Outlines snap to the edges and middle of the canvas. The arrow keys move the one you dragged last by 1 pixel, or by 10 with Shift.
+Outlines snap to the canvas, to its middle and to each other. The arrow keys move the one you dragged last by 1 pixel, or by 10 with Shift.
 
 ## Walls, railings and other areas
 Press a button to add an area, then drag it in the preview. Drag an edge or corner to resize it. Edges snap to the canvas, to its middle and to other areas. The arrow keys move the selected area by 1 pixel, or by 10 with Shift.
@@ -321,6 +326,10 @@ Photos are not saved. They stay in memory until you clear them or close the page
 The version is under the title at the top of the page, at the top of this guide, and in the config files you save.
 @local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version, and has a Check for update button in this menu.
 @local To update a double-click copy, press Back up all first. Then put the new HTML file in the same folder under the same name, replacing the old one. If your library comes up empty, use Upload config with the backup.
+## Version 1.1.6, December 31, 2026
+- Content template: Label size % and Label background % for the label in the middle.
+- Content template: several 4K and 1080p outlines at once, with buttons to add, remove and center them.
+- Content template: Band direction, for a best-view band that runs top to bottom.
 ## Version 1.1.5, December 31, 2026
 - Resize bars: drag the bars under the preview and beside the settings to give either one more room.
 - Label size % scales the whole label, in both styles. It was called Text size %.

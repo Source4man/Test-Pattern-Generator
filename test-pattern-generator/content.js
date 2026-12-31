@@ -1,7 +1,7 @@
 // Content templates and placed images. They share the surface, the projectors and the blend with the test patterns,
 // so a finished picture lines up pixel for pixel with the grid that was used to set up the projectors.
 Object.assign(window.PATTERN_DEFAULTS, {
-  kind: 'pattern', safeOn: true, safe: [], safeK: 100, bestOn: false, best: [], areas: [], tGrid: true, tMarks: true, tTitle: true, tOver: false, tRef: false, refX: 0, refY: 0, tHd: false, hdX: 0, hdY: 0,
+  kind: 'pattern', safeOn: true, safe: [], safeK: 100, bestOn: false, best: [], bestDir: 'across', bestSide: [], areas: [], tGrid: true, tMarks: true, tTitle: true, tOver: false, tRef: false, refX: 0, refY: 0, tHd: false, hdX: 0, hdY: 0, refMore: [], hdMore: [], tSize: 100, tAlpha: 100,
   cTitle: '#2ec8f0', cGround: '#1b1f27',
   img: '', imgName: '', imgW: 0, imgH: 0, imgFit: 'fill', imgScale: 100, imgX: 0, imgY: 0, cFill: '#000000', guides: true
 });
@@ -15,21 +15,32 @@ Object.assign(window.PATTERN_DEFAULTS, {
   const WALLS = ['', '#f25cc0', '#ffd23f', '#b79cf0', '#f0a35e'], SAFE = '#5fe07f', BEST = '#8fd0ff', REF = '#ffd23f';
   const cond = (px, wt = 600) => `${wt} ${px}px Antonio, "Arial Narrow", Arial, sans-serif`;
 
-  // Margins in pixels: left, right, top, bottom for the safe area, and top, bottom for the best-view band.
+  // Margins in pixels: left, right, top, bottom for the safe area, and top, bottom for the best-view band,
+  // or left, right when the band runs up and down. Each direction keeps its own numbers.
   // The slider scales the safe area's four margins together, up to where a tenth of the canvas is left.
   window.safeMargins = c => {
     const [l, r, t, b] = c.safe.length === 4 ? c.safe : Array(4).fill(Math.round(Math.min(c.w, c.h) * 0.06)), k = c.safeK / 100;
     const z = k > 1 ? Math.max(1, Math.min(k, 0.9 * c.w / (l + r || 1), 0.9 * c.h / (t + b || 1))) : k;
     return [l, r, t, b].map(m => Math.round(m * z));
   };
-  window.bestMargins = c => c.best.length === 2 ? c.best : Array(2).fill(Math.round(c.h * 0.15));
+  window.bestMargins = c => c.bestDir === 'down' ? (c.bestSide.length === 2 ? c.bestSide : Array(2).fill(Math.round(c.w * 0.3))) : c.best.length === 2 ? c.best : Array(2).fill(Math.round(c.h * 0.15));
 
   // Outlines of what one 4K or 1080p file covers at full size. Kept as a distance from the center of the canvas, 0 being centered.
-  window.FILE_FRAMES = { tRef: { w: 3840, h: 2160, kx: 'refX', ky: 'refY', n: '4K', col: REF, big: true, text: 'One 3840 × 2160 file at full size covers this much', short: 'One 4K file' }, tHd: { w: 1920, h: 1080, kx: 'hdX', ky: 'hdY', n: '1080p', col: '#ff9a62', text: 'One 1920 × 1080 file', short: 'One 1080p file' } };
-  window.fileFrames = c => Object.entries(FILE_FRAMES).filter(([k, f]) => c[k] && (c.w > f.w || c.h > f.h)).map(([k, f]) => {
-    const w = Math.min(c.w, f.w), h = Math.min(c.h, f.h), put = (room, d) => Math.max(0, Math.min(room, Math.round(room / 2 + d)));
-    return { ...f, k, w, h, x: put(c.w - w, c[f.kx]), y: put(c.h - h, c[f.ky]) };
+  window.FILE_FRAMES = { tRef: { w: 3840, h: 2160, kx: 'refX', ky: 'refY', more: 'refMore', n: '4K', px: '3840 × 2160', col: REF, big: true, text: 'One 3840 × 2160 file at full size covers this much', short: 'One 4K file' }, tHd: { w: 1920, h: 1080, kx: 'hdX', ky: 'hdY', more: 'hdMore', n: '1080p', px: '1920 × 1080', col: '#ff9a62', text: 'One 1920 × 1080 file', short: 'One 1080p file' } };
+  // There can be several of each: the first in kx and ky, the others in the list called more.
+  window.fileFrames = c => Object.entries(FILE_FRAMES).filter(([k, f]) => c[k] && (c.w > f.w || c.h > f.h)).flatMap(([k, f]) => {
+    const w = Math.min(c.w, f.w), h = Math.min(c.h, f.h), put = (room, d) => Math.max(0, Math.min(room, Math.round(room / 2 + d))), all = [[c[f.kx], c[f.ky]], ...c[f.more]];
+    return all.map(([dx, dy], i) => ({ ...f, k, i, id: k + i, w, h, x: put(c.w - w, dx), y: put(c.h - h, dy), ...(all.length > 1 ? { text: `${f.px} file ${i + 1}`, short: `${f.n} file ${i + 1}` } : {}) }));
   });
+  // How many it takes to cover the canvas, and the standard places for n of them: side by side in the middle, without
+  // overlapping if they fit that way, or else spread evenly over the canvas.
+  const across = (c, k) => { const f = FILE_FRAMES[k]; return [[c.w, Math.min(c.w, f.w)], [c.h, Math.min(c.h, f.h)]]; };
+  window.framesMax = (c, k) => across(c, k).reduce((n, [L, l]) => n * Math.ceil(L / l), 1);
+  window.framesTidy = (c, k, n) => {
+    const [[W, w], [H, h]] = across(c, k), fits = Math.min(n, Math.floor(W / w)), cols = Math.ceil(n / fits) <= Math.floor(H / h) ? fits : Math.min(n, Math.ceil(W / w)), rows = Math.ceil(n / cols);
+    const step = (m, l, L) => m * l <= L ? l : (L - l) / (m - 1), sx = step(cols, w, W), sy = step(rows, h, H), half = v => Math.round(v * 2) / 2;
+    return Array.from({ length: n }, (_, i) => { const r = Math.floor(i / cols), m = r < rows - 1 ? cols : n - cols * r; return [half((i % cols - (m - 1) / 2) * sx), half((r - (rows - 1) / 2) * sy)]; });
+  };
 
   // The sections that get their own safe area and title: the wall sections, or else the whole canvas.
   window.templateParts = c => {
@@ -74,10 +85,10 @@ Object.assign(window.PATTERN_DEFAULTS, {
       const L = blendLayout(c); x.fillStyle = '#ffffff14';
       L.ovx.forEach((o, i) => o && x.fillRect(L.xs[i + 1], 0, o, h)); L.ovy.forEach((o, i) => o && x.fillRect(0, L.ys[i + 1], w, o));
     }
-    const [bt, bb] = bestMargins(c), best = c.bestOn && h - bt - bb > 0;
+    const [bt, bb] = bestMargins(c), tall = c.bestDir === 'down', best = c.bestOn && (tall ? w : h) - bt - bb > 0, bestLines = tall ? [[bt, 0, lw, h], [w - bb - lw, 0, lw, h]] : [[0, bt, w, lw], [0, h - bb - lw, w, lw]];
     if (best) {
-      x.fillStyle = BEST + '14'; x.fillRect(0, bt, w, h - bt - bb);
-      x.fillStyle = BEST; x.fillRect(0, bt, w, lw); x.fillRect(0, h - bb - lw, w, lw);
+      x.fillStyle = BEST + '14'; tall ? x.fillRect(bt, 0, w - bt - bb, h) : x.fillRect(0, bt, w, h - bt - bb);
+      x.fillStyle = BEST; for (const l of bestLines) x.fillRect(...l);
     }
 
     for (const p of parts) {
@@ -111,7 +122,15 @@ Object.assign(window.PATTERN_DEFAULTS, {
         x.font = cond(f); const t = 'Keep text, logos and faces inside the green dashes', room = s.w - 2 * (x.measureText('BOTTOM RIGHT').width + ins + f * 1.2), z = fit(t, f, Math.max(1, room));
         if (z > f * 0.55) plate(t, cx, s.y + s.h - f * 1.3, z, SAFE); else plate(t, cx, s.y + s.h - f * 3, fit(t, f, s.w * 0.9), SAFE); // no room between the corner names: go above them
       }
-      if (best) { // beside the corner names when the band starts right next to them
+      if (best && tall) { // at the top and bottom of the band, a row farther in when a corner name or the note is there
+        const l = Math.max(s.x, bt) + f, room = Math.min(s.x + s.w, w - bb) - f - l, long = fit('BEST VIEW: most visitors see this band', f * 0.9, room), t = long > f * 0.6 ? 'BEST VIEW: most visitors see this band' : 'BEST VIEW', z = Math.max(f * 0.7, fit(t, f * 0.9, Math.max(1, room))); // on a very narrow band it runs past the edges
+        if (room > -f * 2) for (const d of [1, -1]) {
+          x.font = cond(z); const tw = x.measureText(t).width + z, a = l + room / 2 - tw / 2; let y = d > 0 ? s.y + f * 1.3 : s.y + s.h - f * 1.3;
+          for (let n = 0; n < 3 && taken.some(o => a < o[0] + o[2] && o[0] < a + tw && y - z * 0.72 < o[1] + o[3] && o[1] < y + z * 0.72); n++) y += d * f * 1.7;
+          plate(t, l + room / 2, y, z, BEST);
+        }
+      }
+      if (best && !tall) { // beside the corner names when the band starts right next to them
         const room = c.safeOn ? f * 1.5 : 0;
         for (const [y, top] of [[bt + f * 1.1, s.y + f * 1.3], [h - bb - f * 1.1, s.y + s.h - f * 1.3]]) {
           if (y < s.y || y > s.y + s.h || (c.safeOn && y > cy && y > s.y + s.h - f * 5)) continue; // the notes at the bottom come first
@@ -125,9 +144,13 @@ Object.assign(window.PATTERN_DEFAULTS, {
         .map(([t, z, col, wt]) => { z = fit(t, z, Math.min(s.w * 0.84, u * 2), wt); x.font = cond(z, wt); return { t, z, col, wt, w: x.measureText(t).width }; });
       const pic = logo && c.logo !== 'none' ? Math.min(u * 0.11 * c.logoSize / 100 / logo.height, s.w * 0.6 / logo.width) : 0;
       const H = top.reduce((a, l) => a + l.z * 1.3, 0) + (pic ? logo.height * pic + u * 0.02 : 0), W = Math.max(...top.map(l => l.w), pic ? logo.width * pic : 0) + u * 0.1;
-      let y = cy - H / 2; x.fillStyle = c.cGround; x.fillRect(cx - W / 2, y - u * 0.02, W, H + u * 0.04); taken.push([cx - W / 2, y - u * 0.02, W, H + u * 0.04, 0.3]); // its empty parts are better than its words
-      for (const l of top) { x.font = cond(l.z, l.wt); x.fillStyle = l.col; x.fillText(l.t, cx, y + l.z * 0.7); taken.push([cx - l.w / 2, y, l.w, l.z * 1.3]); y += l.z * 1.3; }
-      if (pic) { const at = [cx - logo.width * pic / 2, y + u * 0.02, logo.width * pic, logo.height * pic]; x.drawImage(logo, ...at); taken.push(at); }
+      // Scaled as one piece around the middle. Above 100% it stops when it fills the safe area, clear of the notes along its edges.
+      const want = c.tSize / 100, K = want > 1 ? Math.min(want, Math.max(1, Math.min(s.w / W, (s.h - (c.safeOn ? f * 5 : 0)) / (H + u * 0.04)))) : want, block = (a, b, bw, bh, ...o) => taken.push([cx + (a - cx) * K, cy + (b - cy) * K, bw * K, bh * K, ...o]);
+      x.save(); if (K !== 1) { x.translate(cx, cy); x.scale(K, K); x.translate(-cx, -cy); }
+      let y = cy - H / 2; x.fillStyle = c.cGround; x.globalAlpha = c.tAlpha / 100; x.fillRect(cx - W / 2, y - u * 0.02, W, H + u * 0.04); x.globalAlpha = 1; block(cx - W / 2, y - u * 0.02, W, H + u * 0.04, 0.3); // its empty parts are better than its words
+      for (const l of top) { x.font = cond(l.z, l.wt); x.fillStyle = l.col; x.fillText(l.t, cx, y + l.z * 0.7); block(cx - l.w / 2, y, l.w, l.z * 1.3); y += l.z * 1.3; }
+      if (pic) { const at = [cx - logo.width * pic / 2, y + u * 0.02, logo.width * pic, logo.height * pic]; x.drawImage(logo, ...at); block(...at); }
+      x.restore();
     }
     for (const a of c.areas) { // names last, so nothing covers them
       if (a.k === 'wall') continue;
@@ -147,7 +170,7 @@ Object.assign(window.PATTERN_DEFAULTS, {
     const line = (b, t = lw * 3) => [[b.x, b.y, b.w, t], [b.x, b.y + b.h - t, b.w, t], [b.x, b.y, t, b.h], [b.x + b.w - t, b.y, t, b.h]];
     const meets = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
     for (const b of frames) {
-      const lines = [...(c.safeOn ? parts.flatMap(p => line(p.safe, lw * 1.5)) : []), ...frames.flatMap(f => line(f)), ...(best ? [[0, bt, w, lw], [0, h - bb - lw, w, lw]] : [])];
+      const lines = [...(c.safeOn ? parts.flatMap(p => line(p.safe, lw * 1.5)) : []), ...frames.flatMap(f => line(f)), ...(best ? bestLines : [])];
       let pick = null;
       for (const [n, words] of [b.text, b.short].entries()) {
         const f = fit(words, U * 0.024, b.w * 0.9), g = f * 0.9; x.font = cond(f); const tw = x.measureText(words).width + f * 0.6, th = f * 1.44;

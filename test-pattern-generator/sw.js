@@ -1,5 +1,5 @@
 // Keeps a full copy of the app so it opens with no network. VERSION and FILES are filled in by build.py.
-const NAME = 'test-pattern-generator-6212e4f2612b', FILES = ["./", "app.js", "blend.js", "check.js", "content.js", "favicon.png", "fonts/antonio.woff2", "fonts/inter.woff2", "help.js", "icon-192.png", "icon-512.png", "local.js", "logo-lcars.js", "logo.js", "manifest.webmanifest", "pattern.js", "version.js"];
+const NAME = 'test-pattern-generator-e2700720f65d', FILES = ["./", "app.js", "blend.js", "check.js", "content.js", "favicon.png", "fonts/antonio.woff2", "fonts/inter.woff2", "help.js", "icon-192.png", "icon-512.png", "local.js", "logo-lcars.js", "logo.js", "manifest.webmanifest", "pattern.js", "version.js"];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('test-pattern-generator-') && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('message', e => { if (e.data === 'go') self.skipWaiting(); });
