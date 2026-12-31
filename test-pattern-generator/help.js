@@ -241,6 +241,8 @@ Photos are not saved. They stay in memory until you clear them or close the page
 The version is under the title at the top of the page, at the top of this guide, and in the config files you save.
 @local To see if a copy is current, compare its number with the newest one you were given or with the Claude page. A copy opened by double-clicking never checks for updates. An installed one shows Update and reload when its web address has a newer version.
 @local To update a double-click copy, press Back up all first. Then put the new HTML file in the same folder under the same name, replacing the old one. If your library comes up empty, use Upload config with the backup.
+## Version 1.1.2, December 30, 2026
+- Steps in this guide for installing the app on a Mac or Windows computer, and for putting your own copy on GitHub.
 ## Version 1.1.1, December 30, 2026
 - A test of the update button. Nothing else changed.
 ## Version 1.1, December 25, 2026
@@ -263,8 +265,47 @@ The version is under the title at the top of the page, at the top of this guide,
 @local
 @local # Installing it as an app
 @local You don't have to install anything. Double-clicking the HTML file is enough, and it works offline.
-@local To get it as an app with its own icon and window, the web folder has to be on a secure (https) web address. Open that address in Chrome or Edge and press Install app. In Safari on a Mac, use File > Add to Dock. Firefox on a Mac can use the page but can't install it.
-@local The double-click file and the installed app keep separate saves. Use Back up all and Upload config to move between them.
+@local To get it as an app with its own icon and window, open its web address and follow the steps for your computer. House Lumina's copy is at https://source4man.github.io/Test-Pattern-Generator/test-pattern-generator/
+@local After it has loaded once, it also opens without internet. Try that with Wi-Fi off before you rely on it at a job.
+@local ## On a Mac
+@local 1. Open the address in Safari. This needs macOS Sonoma or newer.
+@local 2. Choose **File > Add to Dock**, then **Add**.
+@local
+@local Chrome and Edge on a Mac work too: press **Install app** on the page. Firefox on a Mac can use the page but can't install it.
+@local ## On Windows
+@local 1. Open the address in Edge or Chrome.
+@local 2. Press **Install app** on the page. You can then pin it to the taskbar.
+@local
+@local Firefox 143 or newer can also add it to the taskbar, with the web apps button in its address bar.
+@local ## Moving your saves in
+@local Each browser and each installed app keeps its own saves, and so does the double-click file.
+@local
+@local 1. In the old copy, press **Back up all**.
+@local 2. In the newly installed app, press **Upload config** and choose that file.
+@local
+@local ## Getting updates
+@local 1. Quit the app fully and open it again. It checks for a new version when it opens.
+@local 2. Press **Update and reload** when it appears. Your saves stay where they are.
+@local
+@local # Putting your own copy on GitHub
+@local You only need this to run a separate copy at your own web address. GitHub Pages is free for public repositories. Anyone can see the program's files there, but your saves stay on your computer.
+@local ## Set it up
+@local 1. Sign in at github.com, or make a free account and verify your email address.
+@local 2. Get the web folder, called test-pattern-generator. Unzip "Test pattern generator - web folder.zip", or open https://github.com/Source4man/Test-Pattern-Generator and choose **Code > Download ZIP**, then unzip that.
+@local 3. On GitHub, press **+** at the top right, then **New repository**. Give it a name, choose **Public**, turn on **Add README**, and press **Create repository**.
+@local 4. Choose **Add file > Upload files**. Drag the whole test-pattern-generator folder onto the page, wait for the files to finish, and press **Commit changes**.
+@local 5. Open **Settings**, then **Pages**. Under Build and deployment, set Source to **Deploy from a branch**, the branch to **main** and the folder to **/ (root)**, then press **Save**.
+@local 6. Open the **Actions** tab and wait for a green check. It usually takes a minute or two, but can take 10.
+@local 7. Open https://USERNAME.github.io/REPOSITORY/test-pattern-generator/ with your own names in it, and install it from there. Without the last part, you only see the README.
+@local
+@local ## Putting up a new version
+@local 1. Choose **Add file > Upload files** again and drag in the new test-pattern-generator folder. Files with the same names are replaced.
+@local 2. Press **Commit changes** and wait for the green check. Installed copies then offer Update and reload.
+@local
+@local ## If it doesn't work
+@local - **The build stays on Queued**: look at githubstatus.com for a problem with Actions. If there is one, wait for it to clear.
+@local - **It is still stuck after that**: make any small edit to the README and commit it. That starts a new build. You can ignore the old one.
+@local - **The page isn't found**: check the address, including capital letters and the last part, and check that the repository is public.
 @local
 @local # Credits
 @local Made for House Lumina. The fonts are Antonio and Inter, both under the SIL Open Font License.
